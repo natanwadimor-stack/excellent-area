@@ -3,18 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EXCELLENT AREA Stream - Nonton Film, Komedi, Horor, Musik, Dewasa</title>
+<title>EXCELLENT AREA - Platform Streaming Video Premium</title>
+<meta name="description" content="EXCELLENT AREA adalah platform streaming video premium. Tonton film, komedi, horor, dan musik favoritmu dengan kualitas terbaik, cepat, dan tanpa ribet.">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f0f0f;color:#fff}
-header{position:sticky;top:0;background:#111;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:1px solid #222}
-.logo{font-weight:bold;font-size:20px;color:#e50914}
-.btn{background:#e50914;color:#fff;border:none;padding:9px 14px;border-radius:20px;cursor:pointer;font-weight:bold}
+header{position:sticky;top:0;background:#111;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:1px solid #222}
+.logo{font-weight:bold;font-size:20px;color:#e50914;letter-spacing:1px}
+.logo span{color:#fff}
+.btn{background:#e50914;color:#fff;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:bold}
 .btn2{background:#222;color:#fff;border:1px solid #444;padding:9px 14px;border-radius:20px;cursor:pointer}
 .btnDel{background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:20px;cursor:pointer;font-size:12px}
 .wrap{max-width:1200px;margin:auto;padding:16px}
+.hero{text-align:center;padding:24px 10px 8px}
+.hero h1{margin:0;font-size:32px;letter-spacing:2px}
+.hero p{color:#aaa;margin-top:8px;line-height:1.6}
 input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}
 .card{background:#1a1a1a;border-radius:12px;overflow:hidden;cursor:pointer}
@@ -35,11 +40,16 @@ video{width:100%;border-radius:12px;background:#000}
 </head>
 <body>
 <header>
-<div class="logo">EXCELLENT AREA<span style="color:#fff">STREAM</span> <span class="badge" id="adminBadge" style="display:none">ADMIN</span></div>
+<div class="logo">EXCELLENT <span>AREA</span> <span class="badge" id="adminBadge" style="display:none">ADMIN</span></div>
 <div id="authArea"><button class="btn" onclick="loginGoogle()">LOGIN GOOGLE</button></div>
 </header>
 
 <div class="wrap">
+<div class="hero">
+<h1>EXCELLENT AREA</h1>
+<p>Platform Streaming Video Premium<br>Nonton Film, Komedi, Horor, dan Musik Favoritmu Kapan Saja, Di Mana Saja. Tanpa Ribet, Tanpa Iklan Mengganggu.</p>
+</div>
+
 <input id="search" placeholder="🔍 Cari judul video, contoh: Video 11" oninput="currentPage=1;loadVideos()">
 <div class="cats" id="cats"></div>
 
@@ -51,7 +61,7 @@ video{width:100%;border-radius:12px;background:#000}
 <input id="thumbVideo" placeholder="Link thumbnail (boleh kosong)">
 <select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Baru</option></select>
 <button class="btn" onclick="postVideo()" style="width:100%;padding:13px">POSTING VIDEO 🔥</button>
-<small style="color:#888">Cuma admin yang bisa lihat form ini. Orang lain nggak bisa upload.</small>
+<small style="color:#888">Cuma admin yang bisa lihat form ini.</small>
 </div>
 
 <div id="grid" class="grid"></div>
@@ -78,14 +88,11 @@ const firebaseConfig = {
   appId: "1:874782407833:web:a1ced5417e7b4e70b58c08",
   measurementId: "G-MBFT08G11C"
 };
-
-// ===== GANTI EMAIL INI PAKE GMAIL KAMU YANG JADI ADMIN =====
 const ADMIN_EMAIL = "surohyanti@gmail.com";
-// =========================================================
-
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+auth.getRedirectResult().catch(e=>console.log(e));
 let currentUser=null;
 let isAdmin=false;
 let currentCat='Semua';
