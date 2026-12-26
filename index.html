@@ -4,93 +4,250 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EXCELLENT AREA - Platform Streaming Video Premium</title>
-<meta name="description" content="EXCELLENT AREA adalah platform streaming video premium. Tonton film, komedi, horor, dan musik favoritmu dengan kualitas terbaik.">
+<meta name="description" content="EXCELLENT AREA adalah platform streaming video premium dengan sistem bagi hasil untuk kreator.">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f0f0f;color:#fff}
-header{position:sticky;top:0;background:#111;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:1px solid #222}
-.logo{font-weight:bold;font-size:20px;color:#e50914;letter-spacing:1px}.logo span{color:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;transition:.3s}
+body.light{background:#f5f5f5;color:#111}
+body.light header{background:#fff;border-bottom:1px solid #ddd}
+body.light .card{background:#fff;color:#111}
+body.light input,body.light select{background:#fff;color:#111;border-color:#ccc}
+header{position:sticky;top:0;background:#111;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:1px solid #222;flex-wrap:wrap;gap:8px}
+.logo{font-weight:bold;font-size:20px;color:#e50914;letter-spacing:1px}.logo span{color:#fff}body.light .logo span{color:#111}
 .btn{background:#e50914;color:#fff;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:bold}
-.btn2{background:#222;color:#fff;border:1px solid #444;padding:9px 14px;border-radius:20px;cursor:pointer}
+.btn2{background:#222;color:#fff;border:1px solid #444;padding:9px 14px;border-radius:20px;cursor:pointer}body.light .btn2{background:#eee;color:#111}
 .btnDel{background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:20px;cursor:pointer;font-size:12px}
-.wrap{max-width:1200px;margin:auto;padding:16px}.hero{text-align:center;padding:24px 10px 8px}.hero h1{margin:0;font-size:32px;letter-spacing:2px}.hero p{color:#aaa;margin-top:8px;line-height:1.6}
+.wrap{max-width:1200px;margin:auto;padding:16px}.hero{text-align:center;padding:24px 10px 8px}.hero h1{margin:0;font-size:32px;letter-spacing:2px}.hero p{color:#aaa;margin-top:8px;line-height:1.6}body.light .hero p{color:#555}
 input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}
 .card{background:#1a1a1a;border-radius:12px;overflow:hidden;cursor:pointer}.card img{width:100%;height:220px;object-fit:cover;display:block}.card .info{padding:10px}.card h4{margin:0 0 4px;font-size:15px}.card small{color:#aaa}
-.cats{display:flex;gap:8px;overflow:auto;padding:10px 0}.cats button{background:#222;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap}.cats button.active{background:#e50914}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:20;overflow:auto}#modal .box{max-width:800px;margin:20px auto;padding:16px}video{width:100%;border-radius:12px;background:#000}
+.cats{display:flex;gap:8px;overflow:auto;padding:10px 0}.cats button{background:#222;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap}.cats button.active{background:#e50914}body.light .cats button{background:#eee;color:#111}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:20;overflow:auto}#modal .box{max-width:900px;margin:20px auto;padding:16px}video{width:100%;border-radius:12px;background:#000}
 .pageBtn{background:#222;color:#fff;border:none;padding:10px 16px;border-radius:20px;margin:4px;cursor:pointer}.pageBtn.active{background:#e50914}.badge{background:#e50914;color:#fff;font-size:11px;padding:3px 8px;border-radius:20px}
 .adultBadge{background:#f59e0b;color:#000;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:bold}
+.adSlot{background:#1a1a1a;border:1px dashed #333;border-radius:12px;padding:14px;text-align:center;color:#888;margin:16px 0;font-size:13px}body.light .adSlot{background:#fff}
+.moneyBox{background:linear-gradient(135deg,#14532d,#166534);border:1px solid #22c55e;border-radius:16px;padding:16px;margin-bottom:16px;color:#fff}
+.comment{background:#1a1a1a;padding:10px;border-radius:12px;margin-top:8px}body.light .comment{background:#eee}
+.notifDot{background:#e50914;color:#fff;font-size:10px;padding:2px 6px;border-radius:20px}
+.vipBadge{background:#f59e0b;color:#000;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:bold}
 </style>
 </head>
 <body>
-<header><div class="logo">EXCELLENT <span>AREA</span> <span class="badge" id="adminBadge" style="display:none">ADMIN</span></div><div id="authArea"><button class="btn" onclick="loginGoogle()">LOGIN GOOGLE</button></div></header>
+<header>
+<div class="logo">EXCELLENT <span>AREA</span> <span class="badge" id="adminBadge" style="display:none">ADMINISTRATOR</span> <span class="vipBadge" id="vipBadge" style="display:none">VIP</span></div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+<button class="btn2" onclick="buyVIP()" style="background:#f59e0b;color:#000;border:none;font-weight:bold">VIP - Tanpa Iklan</button>
+<button class="btn2" onclick="toggleTheme()" id="themeBtn">Mode Terang</button>
+<button class="btn2" onclick="showHistory()">Riwayat Tontonan</button>
+<button class="btn2" onclick="showPlaylist()">Daftar Putar</button>
+<button class="btn2" onclick="showNotif()">Notifikasi <span id="notifCount" class="notifDot" style="display:none">0</span></button>
+<div id="authArea"><button class="btn" onclick="loginGoogle()">MASUK DENGAN GOOGLE</button></div>
+</div>
+</header>
 <div class="wrap">
-<div class="hero"><h1>EXCELLENT AREA</h1><p>Platform Streaming Video Premium<br>Nikmati koleksi film, komedi, horor, musik, dan konten dewasa pilihan kapan saja dan di mana saja.</p></div>
-<input id="search" placeholder="🔍 Cari judul video..." oninput="currentPage=1;loadVideos()">
+<div class="hero"><h1>EXCELLENT AREA</h1><p>Platform Streaming Video Premium dengan Sistem Bagi Hasil untuk Kreator<br>Unggah video Anda dan peroleh penghasilan dari setiap penayangan.</p></div>
+<div class="adSlot">SLOT IKLAN ATAS - Silakan tempatkan kode iklan Anda di sini<div id="adTop"></div></div>
+
+<div id="moneyDashboard" class="moneyBox" style="display:none">
+<h3 style="margin:0 0 8px">Dasbor Penghasilan Anda</h3>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<div style="flex:1;min-width:140px;background:rgba(0,0,0,.3);padding:12px;border-radius:12px"><small>Total Penayangan</small><div id="totalViews" style="font-size:20px;font-weight:bold">0</div></div>
+<div style="flex:1;min-width:140px;background:rgba(0,0,0,.3);padding:12px;border-radius:12px"><small>Estimasi Penghasilan (70%)</small><div id="totalEarn" style="font-size:20px;font-weight:bold;color:#4ade80">Rp 0</div></div>
+<div style="flex:1;min-width:140px;background:rgba(0,0,0,.3);padding:12px;border-radius:12px"><small>CPM Saat Ini</small><div style="font-size:20px;font-weight:bold">Rp 3.000 <small style="font-size:11px">/ 1.000 penayangan</small></div></div>
+</div>
+<p style="color:#bbf7d0;font-size:13px;margin:10px 0 0;line-height:1.6">Setiap 1.000 penayangan menghasilkan Rp 2.100 untuk Anda. Penarikan minimum sebesar Rp 100.000 melalui DANA, OVO, atau transfer bank.</p>
+<input id="withdrawName" placeholder="Nama pemilik akun DANA, OVO, atau rekening bank">
+<input id="withdrawNumber" placeholder="Nomor DANA, OVO, atau nomor rekening">
+<select id="withdrawMethod"><option>DANA</option><option>OVO</option><option>Bank BCA</option><option>Bank BRI</option><option>Bank Mandiri</option></select>
+<button class="btn" style="width:100%;padding:12px;background:#22c55e;color:#000" onclick="requestWithdraw()">AJUKAN PENARIKAN SALDO</button>
+<div id="myWithdraws" style="margin-top:12px;font-size:13px"></div>
+</div>
+
+<div id="adminFinance" class="moneyBox" style="display:none;background:linear-gradient(135deg,#7f1d1d,#991b1b);border-color:#ef4444">
+<h3 style="margin:0 0 8px">Panel Keuangan Administrator</h3>
+<div id="adminWithdrawList" style="font-size:13px"></div>
+</div>
+
+<div id="adminVIPPanel" class="moneyBox" style="display:none;background:linear-gradient(135deg,#78350f,#92400e);border-color:#f59e0b">
+<h3 style="margin:0 0 8px">Panel Manajemen VIP Administrator</h3>
+<p style="color:#fde68a;font-size:13px;margin:0 0 8px">Kelola seluruh keanggotaan VIP melalui panel ini.</p>
+<div id="adminVIPList" style="font-size:13px"></div>
+<hr style="border-color:#f59e0b33;margin:14px 0">
+<h4 style="margin:0 0 8px">Daftar Pengguna VIP Aktif</h4>
+<div id="vipUserList" style="font-size:13px"></div>
+</div>
+
+<input id="search" placeholder="Cari judul video..." oninput="currentPage=1;loadVideos()">
 <div class="cats" id="cats"></div>
+
 <div id="postForm" class="card" style="display:none;padding:16px;margin-bottom:16px;cursor:default">
-<h3 style="margin:0 0 8px">🎬 Unggah Video Dari Galeri Anda</h3>
-<p style="color:#aaa;margin:0 0 8px;font-size:13px">Semua pengguna yang telah masuk dapat mengunggah video. Video akan langsung tayang di EXCELLENT AREA.</p>
-<input id="judulVideo" placeholder="Judul video, contoh: Video 11">
-<label style="color:#aaa;font-size:13px">Pilih video dari galeri:</label>
+<h3 style="margin:0 0 8px">Unggah Video Baru</h3>
+<p style="color:#aaa;margin:0 0 8px;font-size:13px">Seluruh pengguna yang telah masuk dapat mengunggah video dan memperoleh penghasilan.</p>
+<input id="judulVideo" placeholder="Judul video">
+<label style="color:#aaa;font-size:13px">Pilih berkas video dari perangkat Anda:</label>
 <input type="file" id="fileVideo" accept="video/*">
 <input id="thumbVideo" placeholder="Tautan thumbnail (opsional)">
 <select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Baru</option><option>Dewasa</option></select>
-<button class="btn" onclick="postVideo()" style="width:100%;padding:13px">UNGGAH VIDEO 🔥</button>
-<small style="color:#888">Konten Dewasa hanya untuk pengguna berusia 18 tahun ke atas.</small>
+<button class="btn" onclick="postVideo()" style="width:100%;padding:13px">UNGGAH VIDEO</button>
+<small style="color:#888">Konten Dewasa hanya diperuntukkan bagi pengguna berusia 18 tahun ke atas.</small>
 </div>
-<div id="grid" class="grid"></div><div id="pagination" style="text-align:center;margin-top:20px"></div>
+
+<div id="grid" class="grid"></div>
+<div class="adSlot">SLOT IKLAN TENGAH<div id="adMiddle"></div></div>
+<div id="pagination" style="text-align:center;margin-top:20px"></div>
+
+<div id="liveChatBox" class="card" style="padding:16px;margin-top:20px;cursor:default">
+<h3 style="margin:0 0 8px">Obrolan Langsung</h3>
+<div id="chatList" style="max-height:220px;overflow:auto;background:#111;padding:10px;border-radius:12px"></div>
+<input id="chatInput" placeholder="Tulis pesan Anda...">
+<button class="btn" style="width:100%" onclick="sendChat()">KIRIM PESAN</button>
 </div>
-<div id="modal"><div class="box"><button class="btn2" onclick="closeModal()">← Kembali</button><h2 id="mTitle"></h2><video id="mVideo" controls playsinline></video><p id="mInfo" style="color:#aaa"></p><button class="btn" onclick="likeVideo()">❤️ Like</button><button class="btn2" onclick="shareVideo()">Bagikan</button><button class="btnDel" id="delBtn" style="display:none;margin-left:8px" onclick="deleteVideo()">🗑️ Hapus Video Ini</button></div></div>
+</div>
+
+<div id="modal"><div class="box">
+<button class="btn2" onclick="closeModal()">Kembali</button>
+<h2 id="mTitle"></h2>
+<div class="adSlot" style="margin:10px 0">SLOT IKLAN SEBELUM VIDEO<div id="adVideo"></div></div>
+<video id="mVideo" controls playsinline crossorigin="anonymous">
+<track kind="subtitles" label="Indonesia" srclang="id" src="" default>
+</video>
+<p id="mInfo" style="color:#aaa"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" onclick="likeVideo()">Suka</button>
+<button class="btn2" onclick="shareVideo()">Bagikan</button>
+<button class="btn2" id="followBtn" onclick="toggleFollow()">Ikuti Kreator</button>
+<button class="btn2" onclick="addToPlaylist()">Tambah ke Daftar Putar</button>
+<button class="btn2" onclick="downloadVideo()">Unduh Video</button>
+<button class="btnDel" id="delBtn" style="display:none" onclick="deleteVideo()">Hapus Video</button>
+</div>
+<h3 style="margin-top:20px">Komentar</h3>
+<div id="commentList"></div>
+<input id="commentInput" placeholder="Tulis komentar Anda...">
+<button class="btn" style="width:100%;margin-top:6px" onclick="postComment()">KIRIM KOMENTAR</button>
+</div></div>
+
+<div id="vipModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:30">
+<div style="max-width:400px;margin:80px auto;background:#1a1a1a;padding:24px;border-radius:16px;text-align:center">
+<h2 style="color:#f59e0b;margin:0">Keanggotaan VIP EXCELLENT AREA</h2>
+<p style="color:#aaa">Tanpa Iklan • Lencana VIP • Unduhan Tanpa Batas<br><b style="color:#fff;font-size:22px">Rp 25.000 / Bulan</b></p>
+<p style="color:#aaa;font-size:13px">Silakan lakukan transfer ke akun DANA berikut: <b style="color:#fff">08xxxxxxxxxx</b><br>Setelah transfer selesai, silakan konfirmasi melalui tombol di bawah ini.</p>
+<button class="btn" style="width:100%;background:#f59e0b;color:#000" onclick="requestVIP()">SAYA SUDAH MELAKUKAN TRANSFER</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="document.getElementById('vipModal').style.display='none'">Tutup</button>
+</div></div>
+
 <script>
 const firebaseConfig={apiKey:"AIzaSyCvuw-xR4i9I91lgJEmSo-knscscqGIsVg",authDomain:"excellent-area-892b0.firebaseapp.com",projectId:"excellent-area-892b0",storageBucket:"excellent-area-892b0.firebasestorage.app",messagingSenderId:"874782407833",appId:"1:874782407833:web:a1ced5417e7b4e70b58c08",measurementId:"G-MBFT08G11C"};
-const ADMIN_EMAIL = "surohyanti@gmail.com";
+const ADMIN_EMAIL="surohyanti@gmail.com";
+const CPM=3000; const USER_SHARE=0.7; const MIN_WITHDRAW=100000;
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();const db=firebase.firestore();
 auth.getRedirectResult().catch(e=>console.log(e.message));
-let currentUser=null;let isAdmin=false;let currentCat='Semua';let currentPage=1;const perPage=12;let currentVideoId=null;let currentVideoLink='';let currentVideoOwner='';
-auth.onAuthStateChanged(user=>{
+let currentUser=null,isAdmin=false,isVIP=false,currentCat='Semua',currentPage=1;const perPage=12;
+let currentVideoId=null,currentVideoLink='',currentVideoOwner='',currentVideoAuthor='';
+function formatRp(n){return "Rp "+Math.floor(n).toLocaleString('id-ID');}
+function toggleTheme(){document.body.classList.toggle('light');document.getElementById('themeBtn').innerText=document.body.classList.contains('light')?'Mode Gelap':'Mode Terang';}
+auth.onAuthStateChanged(async user=>{
 currentUser=user;isAdmin=user&&user.email===ADMIN_EMAIL;
 document.getElementById('adminBadge').style.display=isAdmin?'inline-block':'none';
 let area=document.getElementById('authArea');
 if(user){
-area.innerHTML=`<span style="margin-right:8px">Halo, ${user.displayName} ${isAdmin?'(Admin)':''}</span><button class="btn2" onclick="uploadBtn()">+ Upload</button> <button class="btn2" onclick="logout()">Keluar</button>`;
+area.innerHTML=`<span style="margin-right:8px">Selamat datang, ${user.displayName} ${isAdmin?'(Administrator)':''}</span><button class="btn2" onclick="uploadBtn()">Unggah Video</button> <button class="btn2" onclick="logout()">Keluar</button>`;
 document.getElementById('postForm').style.display='block';
+document.getElementById('moneyDashboard').style.display='block';
+document.getElementById('adminFinance').style.display=isAdmin?'block':'none';
+document.getElementById('adminVIPPanel').style.display=isAdmin?'block':'none';
+await checkVIP();
+loadMyEarnings(); if(isAdmin){loadAdminWithdraws();loadAdminVIP();} loadNotifCount(); loadChat();
 }else{
-area.innerHTML=`<button class="btn" onclick="loginGoogle()">LOGIN GOOGLE</button>`;
+area.innerHTML=`<button class="btn" onclick="loginGoogle()">MASUK DENGAN GOOGLE</button>`;
 document.getElementById('postForm').style.display='none';
+document.getElementById('moneyDashboard').style.display='none';
+document.getElementById('adminFinance').style.display='none';
+document.getElementById('adminVIPPanel').style.display='none';
+isVIP=false;document.getElementById('vipBadge').style.display='none';document.querySelectorAll('.adSlot').forEach(el=>el.style.display='block');
 }
 loadVideos();
 });
-function loginGoogle(){
-  const p=new firebase.auth.GoogleAuthProvider();
-  p.setCustomParameters({prompt:'select_account'});
-  auth.signInWithPopup(p).catch(e=>{
-    if(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/popup-closed-by-user'){
-      auth.signInWithRedirect(p);
-    }else{ alert("Login gagal: "+e.message); }
-  });
-}
+function loginGoogle(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/popup-closed-by-user'){auth.signInWithRedirect(p);}else{alert("Proses masuk gagal: "+e.message);}});}
 function logout(){auth.signOut();}
 function uploadBtn(){document.getElementById('postForm').scrollIntoView({behavior:'smooth'});}
+async function checkVIP(){
+if(!currentUser){isVIP=false;return;}
+if(isAdmin){isVIP=true;document.getElementById('vipBadge').style.display='inline-block';document.querySelectorAll('.adSlot').forEach(el=>el.style.display='none');return;}
+let doc=await db.collection('users').doc(currentUser.uid).get();
+isVIP=doc.exists && doc.data().vip===true;
+document.getElementById('vipBadge').style.display=isVIP?'inline-block':'none';
+if(isVIP){document.querySelectorAll('.adSlot').forEach(el=>el.style.display='none');}
+else{document.querySelectorAll('.adSlot').forEach(el=>el.style.display='block');}
+}
+function buyVIP(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu untuk berlangganan VIP.');return;}
+if(isVIP){alert('Akun Anda sudah memiliki status VIP aktif. Seluruh iklan telah dinonaktifkan.');return;}
+document.getElementById('vipModal').style.display='block';
+}
+async function requestVIP(){
+await db.collection('vipRequests').add({uid:currentUser.uid,email:currentUser.email,name:currentUser.displayName,status:'Menunggu',created:Date.now()});
+alert('Permintaan keanggotaan VIP telah diterima. Mohon menunggu persetujuan dari Administrator.');
+document.getElementById('vipModal').style.display='none';
+}
+async function loadAdminVIP(){
+let snap=await db.collection('vipRequests').orderBy('created','desc').get();let html='';
+snap.forEach(doc=>{let v=doc.data();if(v.status==='Menunggu'){html+=`<div style="background:rgba(0,0,0,.3);padding:10px;border-radius:10px;margin-top:8px"><b>${v.name}</b> • ${v.email}<br><button class="btn2" onclick="approveVIP('${doc.id}','${v.uid}')" style="margin-top:6px;background:#22c55e;color:#000">Setujui VIP</button> <button class="btnDel" onclick="rejectVIP('${doc.id}')" style="margin-top:6px">Tolak</button></div>`;}});
+document.getElementById('adminVIPList').innerHTML=html||'<small>Belum terdapat permintaan keanggotaan VIP.</small>';
+let users=await db.collection('users').where('vip','==',true).get();let uhtml='';
+users.forEach(doc=>{uhtml+=`<div style="background:rgba(0,0,0,.3);padding:8px;border-radius:10px;margin-top:6px">VIP • ${doc.id} <button class="btnDel" onclick="removeVIP('${doc.id}')">Cabut Status VIP</button></div>`;});
+document.getElementById('vipUserList').innerHTML=uhtml||'<small>Belum terdapat pengguna VIP.</small>';
+}
+async function approveVIP(reqId,uid){await db.collection('users').doc(uid).set({vip:true,updated:Date.now()},{merge:true});await db.collection('vipRequests').doc(reqId).update({status:'Disetujui'});alert('Status VIP berhasil diaktifkan.');loadAdminVIP();}
+async function rejectVIP(reqId){await db.collection('vipRequests').doc(reqId).update({status:'Ditolak'});loadAdminVIP();}
+async function removeVIP(uid){if(!confirm('Apakah Anda yakin ingin mencabut status VIP pengguna ini?'))return;await db.collection('users').doc(uid).update({vip:false});alert('Status VIP telah dicabut.');loadAdminVIP();}
+async function loadMyEarnings(){
+if(!currentUser)return;
+let snap=await db.collection('videos').where('uid','==',currentUser.uid).get();let views=0;snap.forEach(d=>{views+=d.data().views||0;});
+let earn=(views/1000)*CPM*USER_SHARE;
+document.getElementById('totalViews').innerText=views.toLocaleString('id-ID');
+document.getElementById('totalEarn').innerText=formatRp(earn);
+let ws=await db.collection('withdraws').where('uid','==',currentUser.uid).orderBy('created','desc').get();
+let html='';ws.forEach(d=>{let w=d.data();html+=`<div style="background:rgba(0,0,0,.3);padding:8px;border-radius:10px;margin-top:6px">${formatRp(w.amount)} melalui ${w.method} • ${w.status} • ${w.number}</div>`;});
+document.getElementById('myWithdraws').innerHTML=html||'<small>Belum terdapat riwayat penarikan saldo.</small>';
+}
+async function requestWithdraw(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let name=document.getElementById('withdrawName').value.trim(),num=document.getElementById('withdrawNumber').value.trim(),meth=document.getElementById('withdrawMethod').value;
+if(!name||!num){alert('Mohon lengkapi nama dan nomor tujuan penarikan.');return;}
+let snap=await db.collection('videos').where('uid','==',currentUser.uid).get();let views=0;snap.forEach(d=>{views+=d.data().views||0;});
+let earn=(views/1000)*CPM*USER_SHARE;
+if(earn<MIN_WITHDRAW){alert('Saldo Anda belum mencapai batas minimum penarikan sebesar '+formatRp(MIN_WITHDRAW)+'.\nSaldo saat ini: '+formatRp(earn));return;}
+if(!confirm('Apakah Anda yakin ingin menarik saldo sebesar '+formatRp(earn)+' ke '+meth+' '+num+'?'))return;
+await db.collection('withdraws').add({uid:currentUser.uid,email:currentUser.email,name:name,number:num,method:meth,amount:earn,status:'Menunggu Proses',created:Date.now()});
+alert('Permintaan penarikan saldo telah berhasil dikirim.');loadMyEarnings();if(isAdmin)loadAdminWithdraws();
+}
+async function loadAdminWithdraws(){
+let snap=await db.collection('withdraws').orderBy('created','desc').get();let html='';
+snap.forEach(doc=>{let w=doc.data();html+=`<div style="background:rgba(0,0,0,.3);padding:10px;border-radius:10px;margin-top:8px"><b>${w.name}</b> • ${formatRp(w.amount)} • ${w.method} • ${w.number}<br><small>${w.email} • ${w.status}</small><br>${w.status==='Menunggu Proses'?`<button class="btn2" onclick="approveWithdraw('${doc.id}')" style="margin-top:6px;background:#22c55e;color:#000">Setujui Penarikan</button> <button class="btnDel" onclick="rejectWithdraw('${doc.id}')" style="margin-top:6px">Tolak</button>`:''}</div>`;});
+document.getElementById('adminWithdrawList').innerHTML=html||'<small>Belum terdapat permintaan penarikan saldo.</small>';
+}
+async function approveWithdraw(id){await db.collection('withdraws').doc(id).update({status:'Selesai'});loadAdminWithdraws();}
+async function rejectWithdraw(id){await db.collection('withdraws').doc(id).update({status:'Ditolak'});loadAdminWithdraws();}
 async function postVideo(){
-if(!currentUser){alert('Silakan masuk terlebih dahulu untuk mengunggah video.');return;}
-let t=document.getElementById('judulVideo').value.trim();let file=document.getElementById('fileVideo').files[0];let th=document.getElementById('thumbVideo').value.trim();let k=document.getElementById('kategoriVideo').value;
-if(!t||!file){alert('Mohon isi judul dan pilih video dari galeri Anda.');return;}
-if(k==='Dewasa'){ if(!confirm('Anda mengunggah konten Dewasa 18+.\nPastikan Anda berusia 18 tahun atau lebih dan konten mematuhi ketentuan yang berlaku.\nLanjutkan?')) return; }
-alert('Mengunggah video, mohon tunggu...');
-let formData=new FormData();formData.append('file',file);formData.append('upload_preset','uploadku');
-let res=await fetch('https://api.cloudinary.com/v1_1/yxdgez4i/auto/upload',{method:'POST',body:formData});let data=await res.json();let url=data.secure_url;
-if(!url){alert('Pengunggahan gagal, silakan coba lagi.');return;}
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let t=document.getElementById('judulVideo').value.trim(),file=document.getElementById('fileVideo').files[0],th=document.getElementById('thumbVideo').value.trim(),k=document.getElementById('kategoriVideo').value;
+if(!t||!file){alert('Mohon lengkapi judul dan pilih berkas video terlebih dahulu.');return;}
+if(k==='Dewasa'&&!confirm('Anda akan mengunggah konten Dewasa. Apakah Anda yakin ingin melanjutkan?'))return;
+alert('Proses pengunggahan video sedang berlangsung, mohon menunggu...');
+let fd=new FormData();fd.append('file',file);fd.append('upload_preset','uploadku');
+let res=await fetch('https://api.cloudinary.com/v1_1/yxdgez4i/auto/upload',{method:'POST',body:fd});let data=await res.json();let url=data.secure_url;
+if(!url){alert('Proses pengunggahan gagal. Silakan coba kembali.');return;}
 if(!th)th=url.replace('.mp4','.jpg');
-await db.collection('videos').add({judul:t,link:url,thumb:th,kategori:k,author:currentUser.displayName,uid:currentUser.uid,email:currentUser.email,views:0,likes:0,created:Date.now()});
-alert('Video berhasil diunggah dan telah tayang.');document.getElementById('judulVideo').value='';document.getElementById('fileVideo').value='';document.getElementById('thumbVideo').value='';currentPage=1;loadVideos();
+let ref=await db.collection('videos').add({judul:t,link:url,thumb:th,kategori:k,author:currentUser.displayName,uid:currentUser.uid,email:currentUser.email,views:0,likes:0,created:Date.now()});
+let follows=await db.collection('follows').where('following','==',currentUser.uid).get();
+follows.forEach(async f=>{await db.collection('notifications').add({to:f.data().follower,from:currentUser.uid,text:currentUser.displayName+' mengunggah video baru: '+t,videoId:ref.id,created:Date.now(),read:false});});
+alert('Video berhasil diunggah.');document.getElementById('judulVideo').value='';document.getElementById('fileVideo').value='';document.getElementById('thumbVideo').value='';currentPage=1;loadVideos();loadMyEarnings();
 }
 const cats=['Semua','Film','Komedi','Horor','Musik','Baru','Dewasa'];
-function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="currentCat='${c}';currentPage=1;renderCats();loadVideos()">${c==='Dewasa'?'🔞 Dewasa':c}</button>`).join('');}
+function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="currentCat='${c}';currentPage=1;renderCats();loadVideos()">${c==='Dewasa'?'Dewasa 18+':c}</button>`).join('');}
 renderCats();
 async function loadVideos(){
 let q=document.getElementById('search').value.toLowerCase();
@@ -99,22 +256,96 @@ snap.forEach(doc=>{let d=doc.data();d.id=doc.id;all.push(d);});
 if(currentCat!=='Semua')all=all.filter(v=>v.kategori===currentCat);
 if(q)all=all.filter(v=>v.judul.toLowerCase().includes(q));
 let totalPages=Math.ceil(all.length/perPage)||1;if(currentPage>totalPages)currentPage=totalPages;
-let start=(currentPage-1)*perPage;let page=all.slice(start,start+perPage);
+let start=(currentPage-1)*perPage,page=all.slice(start,start+perPage);
 document.getElementById('grid').innerHTML=page.length?page.map(v=>{
-let canDelete=currentUser&&(isAdmin||v.uid===currentUser.uid);
-let isAdult=v.kategori==='Dewasa';
-return `<div class="card" onclick="openModal('${v.id}','${v.link.replace(/'/g,"")}','${v.judul.replace(/'/g,"")}','${v.author||''}','${v.views||0}','${v.likes||0}','${v.uid||''}','${v.kategori||''}')"><img src="${v.thumb||'https://picsum.photos/300/400'}" onerror="this.src='https://picsum.photos/300/400'" style="${isAdult?'filter:blur(3px)':''}"><div class="info"><h4>${v.judul} ${isAdult?'<span class="adultBadge">18+</span>':''}</h4><small>${v.kategori} • oleh ${v.author||'Pengguna'} • ${v.views||0} ditonton • ❤️ ${v.likes||0}</small>${canDelete?`<br><button class="btnDel" onclick="event.stopPropagation();deleteVideoById('${v.id}','${v.uid||''}')">🗑️ Hapus</button>`:''}</div></div>`;}).join(''):`<div style="text-align:center;padding:40px 20px;color:#aaa;grid-column:1/-1"><div style="font-size:42px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:18px">Belum Ada Konten Tersedia</b><p style="margin:8px 0 0;line-height:1.6">Koleksi video akan segera hadir di EXCELLENT AREA.<br>Unggah video pertama Anda dan jadilah yang pertama menayangkannya.</p></div>`;
+let canDelete=currentUser&&(isAdmin||v.uid===currentUser.uid);let isAdult=v.kategori==='Dewasa';let earn=((v.views||0)/1000)*CPM*USER_SHARE;
+return `<div class="card" onclick="openModal('${v.id}','${v.link.replace(/'/g,"")}','${v.judul.replace(/'/g,"")}','${v.author||''}','${v.views||0}','${v.likes||0}','${v.uid||''}','${v.kategori||''}')"><img src="${v.thumb||'https://picsum.photos/300/400'}" onerror="this.src='https://picsum.photos/300/400'" style="${isAdult?'filter:blur(3px)':''}"><div class="info"><h4>${v.judul} ${isAdult?'<span class="adultBadge">18+</span>':''}</h4><small>${v.kategori} • oleh ${v.author||'Pengguna'} • ${v.views||0} penayangan • ${v.likes||0} suka<br>Penghasilan: ${formatRp(earn)}</small>${canDelete?`<br><button class="btnDel" onclick="event.stopPropagation();deleteVideoById('${v.id}','${v.uid||''}')">Hapus Video</button>`:''}</div></div>`;}).join(''):`<div style="text-align:center;padding:40px 20px;color:#aaa;grid-column:1/-1"><div style="font-size:42px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:18px">Belum Tersedia Konten</b><p style="margin:8px 0 0;line-height:1.6">Koleksi video akan segera tersedia di EXCELLENT AREA.<br>Silakan unggah video pertama Anda.</p></div>`;
 let pag='';for(let i=1;i<=totalPages;i++){pag+=`<button class="pageBtn ${i===currentPage?'active':''}" onclick="currentPage=${i};loadVideos()">${i}</button>`;}
 document.getElementById('pagination').innerHTML=pag;
 }
 async function openModal(id,link,title,author,views,likes,owner,kategori){
-if(kategori==='Dewasa'){ if(!confirm('🔞 KONTEN DEWASA 18+\n\nKonten ini hanya untuk pengguna berusia 18 tahun ke atas.\nApakah Anda berusia 18 tahun atau lebih?')) return; }
-currentVideoId=id;currentVideoLink=link;currentVideoOwner=owner;document.getElementById('mTitle').innerText=title;document.getElementById('mVideo').src=link;document.getElementById('mInfo').innerText=`Oleh ${author} • ${views} ditonton • ❤️ ${likes} suka • Kategori: ${kategori}`;let canDel=currentUser&&(isAdmin||owner===currentUser.uid);document.getElementById('delBtn').style.display=canDel?'inline-block':'none';document.getElementById('modal').style.display='block';db.collection('videos').doc(id).update({views:firebase.firestore.FieldValue.increment(1)});}
+if(kategori==='Dewasa'&&!confirm('KONTEN DEWASA 18+\nApakah Anda berusia 18 tahun atau lebih?'))return;
+currentVideoId=id;currentVideoLink=link;currentVideoOwner=owner;currentVideoAuthor=author;
+document.getElementById('mTitle').innerText=title;document.getElementById('mVideo').src=link;
+document.getElementById('mInfo').innerText=`Oleh ${author} • ${views} penayangan • ${likes} suka • Kategori: ${kategori}`;
+let canDel=currentUser&&(isAdmin||owner===currentUser.uid);document.getElementById('delBtn').style.display=canDel?'inline-block':'none';
+document.getElementById('modal').style.display='block';
+db.collection('videos').doc(id).update({views:firebase.firestore.FieldValue.increment(1)});
+if(currentUser){await db.collection('history').add({uid:currentUser.uid,videoId:id,judul:title,thumb:link,created:Date.now()});}
+checkFollow(); loadComments();
+}
 function closeModal(){document.getElementById('modal').style.display='none';document.getElementById('mVideo').pause();document.getElementById('mVideo').src='';}
-async function likeVideo(){if(currentVideoId)await db.collection('videos').doc(currentVideoId).update({likes:firebase.firestore.FieldValue.increment(1)});alert('Terima kasih atas apresiasinya.');}
-function shareVideo(){if(navigator.share){navigator.share({title:document.getElementById('mTitle').innerText,url:currentVideoLink});}else{prompt('Salin tautan berikut:',currentVideoLink);}}
+async function likeVideo(){if(currentVideoId)await db.collection('videos').doc(currentVideoId).update({likes:firebase.firestore.FieldValue.increment(1)});alert('Terima kasih atas apresiasi Anda.');}
+function shareVideo(){if(navigator.share){navigator.share({title:document.getElementById('mTitle').innerText,url:currentVideoLink});}else{prompt('Silakan salin tautan berikut:',currentVideoLink);}}
+function downloadVideo(){if(!currentUser){alert('Silakan masuk terlebih dahulu untuk mengunduh video.');return;}window.open(currentVideoLink,'_blank');}
+async function checkFollow(){
+if(!currentUser||!currentVideoOwner){document.getElementById('followBtn').innerText='Ikuti Kreator';return;}
+let snap=await db.collection('follows').where('follower','==',currentUser.uid).where('following','==',currentVideoOwner).get();
+document.getElementById('followBtn').innerText=snap.empty?'Ikuti Kreator':'Mengikuti';
+}
+async function toggleFollow(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let q=db.collection('follows').where('follower','==',currentUser.uid).where('following','==',currentVideoOwner);
+let snap=await q.get();
+if(snap.empty){await db.collection('follows').add({follower:currentUser.uid,following:currentVideoOwner,created:Date.now()});alert('Anda berhasil mengikuti '+currentVideoAuthor+'.');}
+else{snap.forEach(d=>d.ref.delete());alert('Anda berhenti mengikuti kreator ini.');}
+checkFollow();
+}
+async function addToPlaylist(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let name=prompt('Masukkan nama daftar putar:','Favorit Saya');if(!name)return;
+await db.collection('playlists').add({uid:currentUser.uid,name:name,videoId:currentVideoId,judul:document.getElementById('mTitle').innerText,created:Date.now()});
+alert('Video berhasil ditambahkan ke daftar putar '+name+'.');
+}
+async function showPlaylist(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let snap=await db.collection('playlists').where('uid','==',currentUser.uid).get();
+let txt='DAFTAR PUTAR ANDA\n\n';snap.forEach(d=>{txt+=`• ${d.data().name} - ${d.data().judul}\n`;});
+alert(txt||'Belum terdapat daftar putar. Silakan buka video dan pilih opsi Tambah ke Daftar Putar.');
+}
+async function showHistory(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let snap=await db.collection('history').where('uid','==',currentUser.uid).orderBy('created','desc').limit(20).get();
+let txt='RIWAYAT TONTONAN\n\n';snap.forEach(d=>{txt+=`• ${d.data().judul}\n`;});
+alert(txt||'Belum terdapat riwayat tontonan.');
+}
+async function loadNotifCount(){
+if(!currentUser)return;
+let snap=await db.collection('notifications').where('to','==',currentUser.uid).where('read','==',false).get();
+let el=document.getElementById('notifCount');el.style.display=snap.empty?'none':'inline-block';el.innerText=snap.size;
+}
+async function showNotif(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let snap=await db.collection('notifications').where('to','==',currentUser.uid).orderBy('created','desc').limit(20).get();
+let txt='NOTIFIKASI\n\n';snap.forEach(d=>{txt+=`• ${d.data().text}\n`;db.collection('notifications').doc(d.id).update({read:true});});
+alert(txt||'Belum terdapat notifikasi baru.');loadNotifCount();
+}
+async function loadComments(){
+let snap=await db.collection('comments').where('videoId','==',currentVideoId).orderBy('created','desc').get();
+let html='';snap.forEach(d=>{let c=d.data();html+=`<div class="comment"><b>${c.author}</b> <small style="color:#888">${new Date(c.created).toLocaleString('id-ID')}</small><p style="margin:6px 0">${c.text}</p><button class="btn2" onclick="likeComment('${d.id}')">Suka (${c.likes||0})</button></div>`;});
+document.getElementById('commentList').innerHTML=html||'<p style="color:#aaa">Belum terdapat komentar.</p>';
+}
+async function postComment(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu untuk berkomentar.');return;}
+let t=document.getElementById('commentInput').value.trim();if(!t)return;
+await db.collection('comments').add({videoId:currentVideoId,uid:currentUser.uid,author:currentUser.displayName,text:t,likes:0,created:Date.now()});
+document.getElementById('commentInput').value='';loadComments();
+}
+async function likeComment(id){await db.collection('comments').doc(id).update({likes:firebase.firestore.FieldValue.increment(1)});loadComments();}
+async function loadChat(){
+let snap=await db.collection('livechat').orderBy('created','asc').limit(50).get();
+let html='';snap.forEach(d=>{let c=d.data();html+=`<div style="margin-bottom:6px"><b>${c.author}:</b> ${c.text}</div>`;});
+document.getElementById('chatList').innerHTML=html||'<small style="color:#888">Belum terdapat pesan. Silakan mulai percakapan.</small>';
+}
+async function sendChat(){
+if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
+let t=document.getElementById('chatInput').value.trim();if(!t)return;
+await db.collection('livechat').add({uid:currentUser.uid,author:currentUser.displayName,text:t,created:Date.now()});
+document.getElementById('chatInput').value='';loadChat();
+}
+setInterval(()=>{if(currentUser)loadChat();},5000);
 async function deleteVideo(){if(confirm('Apakah Anda yakin ingin menghapus video ini?')){await deleteVideoById(currentVideoId,currentVideoOwner);closeModal();}}
-async function deleteVideoById(id,owner){if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}if(!isAdmin&&owner!==currentUser.uid){alert('Anda hanya dapat menghapus video milik Anda sendiri.');return;}if(confirm('Hapus video ini?')){await db.collection('videos').doc(id).delete();alert('Video berhasil dihapus.');loadVideos();}}
+async function deleteVideoById(id,owner){if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}if(!isAdmin&&owner!==currentUser.uid){alert('Anda hanya dapat menghapus video milik Anda sendiri.');return;}if(confirm('Apakah Anda yakin ingin menghapus video ini?')){await db.collection('videos').doc(id).delete();alert('Video berhasil dihapus.');loadVideos();}}
 loadVideos();
 </script>
 </body>
