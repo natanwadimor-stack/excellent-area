@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXCELLENT AREA - NONTON & CUAN 🎬</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>
+body{background:#0a0a0a;color:#fff;font-family:Arial}
+.header{background:linear-gradient(90deg,#e50914,#ff512f)}
+.card{background:#1a1a1a;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid #2a2a2a}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover}
+input{background:#222;border:1px solid #333;padding:10px;border-radius:10px;width:100%;color:#fff}
+</style>
+</head>
+<body>
+<div class="header p-4 sticky top-0 z-40">
+  <div class="max-w-6xl mx-auto flex justify-between items-center flex-wrap gap-2">
+    <div><h1 class="text-xl font-black">EXCELLENT AREA</h1><p class="text-xs">NONTON & CUAN 💸 20% • 5% • 75%</p></div>
+    <div class="flex gap-2">
+      <button onclick="document.getElementById('akun').scrollIntoView({behavior:'smooth'})" class="bg-yellow-500 text-black px-3 py-2 rounded-full font-black text-sm">👤 AKUN</button>
+      <button onclick="showTab('withdraw')" class="bg-white text-black px-3 py-2 rounded-full font-black text-sm">💸 WITHDRAW</button>
+      <button onclick="showTab('admin')" class="bg-black px-3 py-2 rounded-full font-black text-sm">ADMIN</button>
+    </div>
+  </div>
+  <input id="search" onkeyup="renderAll()" placeholder="🔍 Cari video..." class="mt-3 rounded-full text-black" style="background:#fff;color:#000">
+  <p id="userInfo" class="text-xs mt-2 text-yellow-300">Loading...</p>
+</div>
+
+<div class="max-w-6xl mx-auto p-4">
+  <h2 class="font-black text-lg">🔥 Video Trending</h2>
+  <div id="trending" class="flex gap-3 overflow-x-auto mt-3 pb-2"></div>
+  <h2 class="font-black text-lg mt-6">🎬 Semua Video</h2>
+  <div id="grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-3"></div>
+</div>
+
+<div id="akun" class="max-w-3xl mx-auto px-4 pb-20">
+<div class="bg-[#1a1a1a] p-4 rounded-2xl mt-6 border border-[#333]">
+<h3 class="font-bold mb-2">👤 LOGIN / DAFTAR - Biar Bisa Posting & Cuan</h3>
+<input id="uname" placeholder="Nama kamu">
+<input id="upass" type="password" placeholder="Password" class="mt-2">
+<input id="uref" placeholder="Kode referral (opsional)" class="mt-2">
+<button onclick="login()" class="w-full bg-[#FFD400] text-black py-2 rounded-full font-black mt-3">MASUK / DAFTAR</button>
+<div id="refBox" class="mt-3 text-sm bg-[#222] p-3 rounded-xl"></div>
+</div>
+
+<div class="bg-[#1a1a1a] p-4 rounded-2xl mt-4 border border-[#333]">
+<h3 class="font-bold mb-2">🎬 POSTING VIDEO - Kamu Dapet 20% Dari View!</h3>
+<input id="vTitle" placeholder="Judul video kamu">
+<input id="vLink" placeholder="Link video (youtube / mp4)" class="mt-2">
+<button onclick="postVideo()" class="w-full bg-red-600 py-2 rounded-full font-black mt-3">POSTING SEKARANG</button>
+</div>
+
+<div id="tab-withdraw" class="hidden bg-[#1a1a1a] p-4 rounded-2xl mt-4 border border-[#333]">
+<h3 class="font-bold">💸 WITHDRAW SALDO KAMU</h3>
+<p class="text-sm mt-1">Saldo kamu: <b id="mySaldo" class="text-[#FFD400]">Rp 0</b> • Minimal Rp 10.000</p>
+<input id="wdAmount" type="number" placeholder="Mau tarik berapa?" class="mt-3">
+<input id="wdDana" placeholder="Nomor Dana kamu" class="mt-2">
+<button onclick="requestWD()" class="w-full bg-[#FFD400] text-black py-2 rounded-full font-black mt-3">REQUEST WITHDRAW</button>
+<div id="wdList" class="mt-3 text-sm"></div>
+</div>
+
+<div id="tab-admin" class="hidden bg-[#1a1a1a] p-4 rounded-2xl mt-4 border border-red-600">
+<h3 class="font-bold text-red-500">🔐 PANEL ADMIN</h3>
+<input id="adminPass" type="password" placeholder="Password admin (admin123)" class="mt-2">
+<button onclick="openAdmin()" class="w-full bg-red-600 py-2 rounded-full font-black mt-2">BUKA PANEL ADMIN</button>
+<div id="adminPanel" class="hidden mt-3 text-sm"><div id="adminWD"></div><hr class="my-3 border-[#333]"><div id="adminUsers"></div><hr class="my-3 border-[#333]"><div id="adminVideos"></div></div>
+</div>
+</div>
+
+<div id="modal" class="fixed inset-0 bg-black/95 hidden items-center justify-center z-50 p-4">
+  <div class="bg-[#141414] w-full max-w-3xl rounded-2xl overflow-hidden">
+    <div class="flex justify-between items-center p-4"><b id="modalTitle" class="truncate"></b><button onclick="closeModal()" class="bg-red-600 w-8 h-8 rounded-full">✖</button></div>
+    <div class="relative w-full aspect-video bg-black"><iframe id="player" class="w-full h-full" frameborder="0" allowfullscreen allow="autoplay"></iframe><div style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-weight:900;font-size:12px;padding:6px 12px;border-radius:20px">EXCELLENT AREA ✅</div></div>
+    <div class="p-4"><button onclick="closeModal()" class="bg-red-600 w-full py-3 rounded-full font-bold">TUTUP VIDEO</button></div>
+  </div>
+</div>
+
+<script>
+const firebaseConfig={apiKey:"AIzaSyCvuw-xR4i9I91lgJEmSo-knscscqGIsVg",authDomain:"excellent-area-892b0.firebaseapp.com",projectId:"excellent-area-892b0",storageBucket:"excellent-area-892b0.firebasestorage.app",messagingSenderId:"874782407833",appId:"1:874782407833:web:a1ced5417e7b4e70b58c08",measurementId:"G-MBFT08G11C"};
+firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
+let users={},videos=[],wds=[],current=localStorage.getItem('currentUser')||'';
+function format(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'K':n}
+async function loadAll(){try{const u=await db.collection('users').get();users={};u.forEach(d=>users[d.id]=d.data());const v=await db.collection('videos').orderBy('createdAt','desc').get();videos=[];v.forEach(d=>videos.push({id:d.id,...d.data()}));const w=await db.collection('withdraws').orderBy('createdAt','desc').get();wds=[];w.forEach(d=>wds.push({id:d.id,...d.data()}));}catch(e){console.log(e)}renderAll();}
+async function login(){let u=document.getElementById('uname').value.trim(),p=document.getElementById('upass').value.trim(),ref=document.getElementById('uref').value.trim().toUpperCase();if(!u||!p)return alert('Isi nama + password dulu sayang!');const doc=await db.collection('users').doc(u).get();if(!doc.exists){let refBy='';if(ref){let f=Object.keys(users).find(k=>k.toUpperCase()===ref);if(f)refBy=f;else return alert('Kode referral gak ketemu!');}await db.collection('users').doc(u).set({pass:p,saldo:0,refCode:u.toUpperCase(),refBy:refBy,refBonus:0,refCount:0});if(refBy)await db.collection('users').doc(refBy).update({refCount:firebase.firestore.FieldValue.increment(1)});}const latest=await db.collection('users').doc(u).get();if(latest.data().pass!==p)return alert('Password salah!');current=u;localStorage.setItem('currentUser',u);await loadAll();alert('Selamat datang '+u+' 🥺');}
+async function postVideo(){if(!current)return alert('Login dulu sayang! Scroll ke atas ke kotak AKUN yaa');let t=document.getElementById('vTitle').value.trim(),l=document.getElementById('vLink').value.trim();if(!t||!l)return alert('Judul + link wajib!');await db.collection('videos').add({title:t,link:l,owner:current,views:0,createdAt:Date.now()});document.getElementById('vTitle').value='';document.getElementById('vLink').value='';await loadAll();alert('Video kamu udah posting! 🎬');}
+async function watchVideo(i){let v=videos[i];if(!v)return;await db.collection('videos').doc(v.id).update({views:firebase.firestore.FieldValue.increment(1)});let o=v.owner;if(users[o]){await db.collection('users').doc(o).update({saldo:firebase.firestore.FieldValue.increment(1)});let r=users[o].refBy;if(r&&users[r])await db.collection('users').doc(r).update({saldo:firebase.firestore.FieldValue.increment(0.25),refBonus:firebase.firestore.FieldValue.increment(0.25)});}await loadAll();let link=v.link;if(link.includes('youtube.com')||link.includes('youtu.be')){let id=link.split('v=')[1]?.split('&')[0]||link.split('/').pop();link='https://www.youtube.com/embed/'+id;}document.getElementById('modalTitle').innerText=v.title;document.getElementById('player').src=link;let m=document.getElementById('modal');m.classList.remove('hidden');m.classList.add('flex');}
+function closeModal(){document.getElementById('player').src='';let m=document.getElementById('modal');m.classList.add('hidden');m.classList.remove('flex');}
+function renderAll(){document.getElementById('userInfo').innerText=current?('Halo '+current+' | Saldo: Rp '+Math.floor(users[current]?.saldo||0)):'Belum login - klik AKUN buat posting & cuan';document.getElementById('mySaldo')&&(document.getElementById('mySaldo').innerText='Rp '+Math.floor(users[current]?.saldo||0));if(current&&users[current]){let link=location.origin+location.pathname+'?ref='+current.toUpperCase();document.getElementById('refBox').innerHTML=`<b>🔗 LINK REFERRAL KAMU:</b><br><span class="text-[#FFD400] break-all">${link}</span><br>Kode: <b>${current.toUpperCase()}</b> | Yang diajak: <b>${users[current].refCount||0}</b> | Bonus: <b>Rp ${Math.floor(users[current].refBonus||0)}</b><br><button onclick="copyRef()" class="bg-[#FFD400] text-black px-3 py-1 rounded-full font-black text-xs mt-2">COPY LINK</button>`;}
+let q=(document.getElementById('search')?.value||'').toLowerCase();let f=videos.filter(v=>v.title.toLowerCase().includes(q));
+document.getElementById('grid').innerHTML=f.map((v,i)=>{let realIdx=videos.indexOf(v);return `<div class="card" onclick="watchVideo(${realIdx})"><div class="relative"><div class="thumb bg-gradient-to-br from-red-600 to-yellow-500 flex items-center justify-center font-black text-center p-4">${v.title}</div><span class="absolute top-2 left-2 bg-red-600 text-xs px-2 py-1 rounded-full font-bold">▶ PLAY</span></div><div class="p-3"><p class="font-bold text-sm truncate">${v.title}</p><p class="text-xs opacity-70">👤 ${v.owner} • 👁️ ${format(v.views||0)} views</p></div></div>`}).join('')||'<p class="col-span-full text-center opacity-60 py-10">Belum ada video, jadi yang pertama posting yuk! 🎬</p>';
+let t=[...videos].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,5);document.getElementById('trending').innerHTML=t.map(v=>{let i=videos.indexOf(v);return `<div onclick="watchVideo(${i})" class="min-w-[170px] cursor-pointer card"><div class="thumb bg-gradient-to-br from-red-600 to-yellow-500 flex items-center justify-center font-black text-center p-3 text-sm">${v.title}</div><p class="p-2 text-xs font-bold">${v.title} 🔥 ${format(v.views||0)}</p></div>`}).join('');
+document.getElementById('wdList').innerHTML=wds.filter(w=>w.user===current).map(w=>`<p>💸 Rp ${w.amount} ke ${w.dana} - <b>${w.status}</b></p>`).join('')||'<p class="opacity-60">Belum pernah withdraw</p>';}
+function copyRef(){navigator.clipboard.writeText(location.origin+location.pathname+'?ref='+current.toUpperCase());alert('Link referral ke-copy sayang!');}
+async function requestWD(){if(!current)return alert('Login dulu!');let amt=parseInt(document.getElementById('wdAmount').value),dana=document.getElementById('wdDana').value.trim();if(!amt||amt<10000)return alert('Minimal Rp 10.000!');if((users[current].saldo||0)<amt)return alert('Saldo belum cukup!');if(!dana)return alert('Isi Dana!');await db.collection('users').doc(current).update({saldo:firebase.firestore.FieldValue.increment(-amt)});await db.collection('withdraws').add({user:current,amount:amt,dana:dana,status:'MENUNGGU TF ADMIN',createdAt:Date.now()});await loadAll();alert('Withdraw terkirim!');}
+function showTab(t){document.getElementById('tab-'+t).classList.toggle('hidden');document.getElementById('tab-'+t).scrollIntoView({behavior:'smooth'});}
+async function openAdmin(){if(document.getElementById('adminPass').value!=='admin123')return alert('Password admin salah!');await loadAll();document.getElementById('adminPanel').classList.remove('hidden');document.getElementById('adminWD').innerHTML=wds.map(w=>`<div class="bg-[#222] p-2 rounded mt-1">${w.user} - Rp ${w.amount} ke ${w.dana} - ${w.status} <button onclick="doneWD('${w.id}')" class="bg-green-600 px-2 py-1 rounded text-xs ml-2">UDAH TF ✅</button></div>`).join('');document.getElementById('adminUsers').innerHTML=Object.entries(users).map(([u,d])=>`<p>👤 ${u} | Rp ${Math.floor(d.saldo||0)} | Ref: ${d.refBy||'-'} | Diajak: ${d.refCount||0}</p>`).join('');document.getElementById('adminVideos').innerHTML=videos.map(v=>`<p>🎬 ${v.title} by ${v.owner} - ${v.views||0} view</p>`).join('');}
+async function doneWD(id){await db.collection('withdraws').doc(id).update({status:'SUDAH DITF ✅'});await openAdmin();}
+let urlRef=new URLSearchParams(location.search).get('ref');if(urlRef)document.getElementById('uref').value=urlRef;
+loadAll();
+</script>
+</body>
+</html>
