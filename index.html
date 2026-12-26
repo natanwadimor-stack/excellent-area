@@ -90,7 +90,13 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 <input type="file" id="fileVideo" accept="video/*">
 <input id="thumbVideo" placeholder="Tautan thumbnail (opsional)">
 <select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Baru</option><option>Dewasa</option></select>
-<button class="btn" onclick="postVideo()" style="width:100%;padding:13px">UNGGAH VIDEO</button>
+<div id="uploadProgressWrap" style="display:none;margin-top:10px">
+<div style="background:#222;border-radius:20px;height:14px;overflow:hidden">
+<div id="uploadProgressBar" style="background:#22c55e;height:100%;width:0%;transition:width .3s"></div>
+</div>
+<small id="uploadProgressText" style="color:#aaa">0%</small>
+</div>
+<button class="btn" id="uploadBtn" onclick="postVideo()" style="width:100%;padding:13px;margin-top:8px">UNGGAH VIDEO</button>
 <small style="color:#888">Konten Dewasa hanya diperuntukkan bagi pengguna berusia 18 tahun ke atas.</small>
 </div>
 
@@ -236,15 +242,60 @@ if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
 let t=document.getElementById('judulVideo').value.trim(),file=document.getElementById('fileVideo').files[0],th=document.getElementById('thumbVideo').value.trim(),k=document.getElementById('kategoriVideo').value;
 if(!t||!file){alert('Mohon lengkapi judul dan pilih berkas video terlebih dahulu.');return;}
 if(k==='Dewasa'&&!confirm('Anda akan mengunggah konten Dewasa. Apakah Anda yakin ingin melanjutkan?'))return;
-alert('Proses pengunggahan video sedang berlangsung, mohon menunggu...');
-let fd=new FormData();fd.append('file',file);fd.append('upload_preset','uploadku');
-let res=await fetch('https://api.cloudinary.com/v1_1/yxdgez4i/auto/upload',{method:'POST',body:fd});let data=await res.json();let url=data.secure_url;
-if(!url){alert('Proses pengunggahan gagal. Silakan coba kembali.');return;}
+let wrap=document.getElementById('uploadProgressWrap');
+let bar=document.getElementById('uploadProgressBar');
+let txt=document.getElementById('uploadProgressText');
+let btn=document.getElementById('uploadBtn');
+wrap.style.display='block';
+bar.style.width='0%';
+txt.innerText='0% - Mempersiapkan pengunggahan...';
+btn.disabled=true;
+btn.innerText='MENGUNGGAH... MOHON TUNGGU';
+let fd=new FormData();
+fd.append('file',file);
+fd.append('upload_preset','uploadku');
+let url=await new Promise((resolve,reject)=>{
+let xhr=new XMLHttpRequest();
+xhr.open('POST','https://api.cloudinary.com/v1_1/yxdgez4i/auto/upload',true);
+xhr.upload.onprogress=function(e){
+if(e.lengthComputable){
+let percent=Math.round((e.loaded/e.total)*100);
+bar.style.width=percent+'%';
+txt.innerText=percent+'% - Mengunggah... Mohon jangan tutup halaman ini.';
+}
+};
+xhr.onload=function(){
+try{
+let data=JSON.parse(xhr.responseText);
+resolve(data.secure_url);
+}catch(err){reject(err);}
+};
+xhr.onerror=function(){reject(new Error('Koneksi gagal'));};
+xhr.send(fd);
+}).catch(()=>null);
+if(!url){
+alert('Proses pengunggahan gagal. Silakan periksa koneksi internet Anda dan coba kembali.');
+wrap.style.display='none';
+btn.disabled=false;
+btn.innerText='UNGGAH VIDEO';
+return;
+}
+bar.style.width='100%';
+txt.innerText='100% - Pengunggahan selesai. Menyimpan data video...';
 if(!th)th=url.replace('.mp4','.jpg');
 let ref=await db.collection('videos').add({judul:t,link:url,thumb:th,kategori:k,author:currentUser.displayName,uid:currentUser.uid,email:currentUser.email,views:0,likes:0,created:Date.now()});
 let follows=await db.collection('follows').where('following','==',currentUser.uid).get();
 follows.forEach(async f=>{await db.collection('notifications').add({to:f.data().follower,from:currentUser.uid,text:currentUser.displayName+' mengunggah video baru: '+t,videoId:ref.id,created:Date.now(),read:false});});
-alert('Video berhasil diunggah.');document.getElementById('judulVideo').value='';document.getElementById('fileVideo').value='';document.getElementById('thumbVideo').value='';currentPage=1;loadVideos();loadMyEarnings();
+alert('Video berhasil diunggah.');
+document.getElementById('judulVideo').value='';
+document.getElementById('fileVideo').value='';
+document.getElementById('thumbVideo').value='';
+wrap.style.display='none';
+btn.disabled=false;
+btn.innerText='UNGGAH VIDEO';
+currentPage=1;
+loadVideos();
+loadMyEarnings();
 }
 const cats=['Semua','Film','Komedi','Horor','Musik','Baru','Dewasa'];
 function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="currentCat='${c}';currentPage=1;renderCats();loadVideos()">${c==='Dewasa'?'Dewasa 18+':c}</button>`).join('');}
