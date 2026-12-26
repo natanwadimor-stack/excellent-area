@@ -42,6 +42,18 @@ body.light .stickyAd{background:#fff;border-top:1px solid #ddd}
 </style>
 </head>
 <body>
+<!-- MODAL VERIFIKASI USIA UNTUK SELURUH PENGUNJUNG -->
+<div id="ageGate" style="display:flex;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:100;align-items:center;justify-content:center;padding:20px">
+<div style="max-width:420px;background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:28px;text-align:center">
+<div style="font-size:36px;margin-bottom:10px">🔞</div>
+<h2 style="margin:0 0 10px;color:#fff">PERINGATAN KONTEN DEWASA</h2>
+<p style="color:#aaa;line-height:1.7;font-size:14px;margin:0 0 16px">EXCELLENT AREA mengandung video khusus untuk pengguna berusia 18 tahun ke atas.<br><br>Silakan pilih salah satu opsi di bawah ini untuk melanjutkan.</p>
+<button class="btn" style="width:100%;padding:14px;margin-bottom:8px" onclick="confirmAge()">SAYA SUDAH BERUSIA 18 TAHUN - MASUK</button>
+<a href="https://www.google.com" class="btn2" style="display:block;width:100%;padding:12px;text-decoration:none;text-align:center">SAYA BELUM 18 TAHUN - KELUAR</a>
+<small style="color:#666;display:block;margin-top:12px;line-height:1.6">Dengan menekan tombol Masuk, Anda menyatakan bahwa Anda telah berusia 18 tahun atau lebih dan menyetujui untuk mengakses konten dewasa.</small>
+</div>
+</div>
+
 <header>
 <div class="logo">EXCELLENT <span>AREA</span> <span class="badge" id="adminBadge" style="display:none">ADMINISTRATOR</span> <span class="vipBadge" id="vipBadge" style="display:none">VIP</span></div>
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -55,6 +67,15 @@ body.light .stickyAd{background:#fff;border-top:1px solid #ddd}
 </header>
 <div class="wrap">
 <div class="hero"><h1>EXCELLENT AREA</h1><p>Platform Streaming Video Premium dengan Sistem Bagi Hasil untuk Kreator<br>Unggah video Anda dan peroleh penghasilan dari setiap penayangan.</p></div>
+
+<!-- KOTAK PANDUAN UNTUK SELURUH PENGUNJUNG -->
+<div class="card adSlot" style="text-align:left;padding:18px;cursor:default;line-height:1.7">
+<h3 style="margin:0 0 10px;color:#fff">Panduan Untuk Pengunjung</h3>
+<p style="color:#aaa;margin:0 0 8px;font-size:14px"><b style="color:#fff">1. Cara Menonton Video:</b> Klik pada video yang ingin Anda tonton. Untuk kategori Dewasa, Anda akan diminta mengonfirmasi usia terlebih dahulu.</p>
+<p style="color:#aaa;margin:0 0 8px;font-size:14px"><b style="color:#fff">2. Cara Mengunggah Video dan Memperoleh Penghasilan:</b> Silakan masuk dengan akun Google, kemudian klik tombol Unggah Video. Setiap 1.000 penayangan menghasilkan Rp 2.100 untuk Anda. Silakan unggah video kategori Joget, Drama, Musik, Film, dan Komedi.</p>
+<p style="color:#aaa;margin:0 0 8px;font-size:14px"><b style="color:#fff">3. Cara Menghilangkan Iklan:</b> Klik tombol VIP di bagian atas halaman. Setelah melakukan transfer sebesar Rp 25.000 per bulan, seluruh iklan akan dinonaktifkan secara otomatis.</p>
+<p style="color:#aaa;margin:0;font-size:14px"><b style="color:#fff">4. Konten Dewasa:</b> Video dengan label 18+ hanya dapat diunggah oleh Administrator dan hanya dapat diakses oleh pengguna yang telah mengonfirmasi berusia 18 tahun ke atas. Unggahan kategori Dewasa dari pengguna biasa akan ditolak secara otomatis.</p>
+</div>
 
 <div class="adSlot">SLOT IKLAN ADSTERRA ATAS - 320x50<div>
 <script>atOptions={'key':'70863af5fea3675fdd76d7787c29d15b','format':'iframe','height':50,'width':320,'params':{}};</script>
@@ -99,13 +120,13 @@ body.light .stickyAd{background:#fff;border-top:1px solid #ddd}
 <label style="color:#aaa;font-size:13px">Pilih berkas video dari perangkat Anda:</label>
 <input type="file" id="fileVideo" accept="video/*">
 <input id="thumbVideo" placeholder="Tautan thumbnail (opsional)">
-<select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Baru</option><option>Dewasa</option></select>
+<select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Joget</option><option>Drama</option><option>Baru</option><option id="optDewasa">Dewasa</option></select>
 <div id="uploadProgressWrap" style="display:none;margin-top:10px">
 <div style="background:#222;border-radius:20px;height:14px;overflow:hidden"><div id="uploadProgressBar" style="background:#22c55e;height:100%;width:0%;transition:width .3s"></div></div>
 <small id="uploadProgressText" style="color:#aaa">0%</small>
 </div>
 <button class="btn" id="uploadBtn" onclick="postVideo()" style="width:100%;padding:13px;margin-top:8px">UNGGAH VIDEO</button>
-<small style="color:#888">Konten Dewasa hanya diperuntukkan bagi pengguna berusia 18 tahun ke atas.</small>
+<small style="color:#888">Konten Dewasa hanya diperuntukkan bagi pengguna berusia 18 tahun ke atas dan hanya dapat diunggah oleh Administrator.</small>
 </div>
 
 <input id="search" placeholder="Cari judul video..." oninput="currentPage=1;loadVideos()">
@@ -194,6 +215,7 @@ const CLOUD_NAME="wphzhhbd";
 const PRESET_UMUM="uploadku";
 const PRESET_DEWASA="dewasa18plus";
 const DIRECT_LINK="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87";
+const KATA_TERLARANG=["bokep","porno","porn","sex","seks","ngentot","memek","kontol","jav","bule18","hijab18"];
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();const db=firebase.firestore();
 auth.getRedirectResult().catch(e=>console.log(e.message));
@@ -202,6 +224,8 @@ let currentVideoId=null,currentVideoLink='',currentVideoOwner='',currentVideoAut
 let popunderOpened=false;
 function formatRp(n){return "Rp "+Math.floor(n).toLocaleString('id-ID');}
 function toggleTheme(){document.body.classList.toggle('light');document.getElementById('themeBtn').innerText=document.body.classList.contains('light')?'Mode Gelap':'Mode Terang';}
+function confirmAge(){localStorage.setItem('ageConfirmed','true');document.getElementById('ageGate').style.display='none';}
+if(localStorage.getItem('ageConfirmed')==='true'){document.getElementById('ageGate').style.display='none';}
 function triggerPopunderDirect(){
 if(isVIP||isAdmin||popunderOpened)return;
 popunderOpened=true;
@@ -210,6 +234,8 @@ window.open(DIRECT_LINK,'_blank');
 auth.onAuthStateChanged(async user=>{
 currentUser=user;isAdmin=user&&user.email===ADMIN_EMAIL;
 document.getElementById('adminBadge').style.display=isAdmin?'inline-block':'none';
+let optDewasa=document.getElementById('optDewasa');
+if(optDewasa){optDewasa.style.display=isAdmin?'block':'none';}
 let area=document.getElementById('authArea');
 if(user){
 area.innerHTML=`<span style="margin-right:8px">Selamat datang, ${user.displayName} ${isAdmin?'(Administrator)':''}</span><button class="btn2" onclick="uploadBtn()">Unggah Video</button> <button class="btn2" onclick="logout()">Keluar</button>`;
@@ -294,6 +320,13 @@ async function postVideo(){
 if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}
 let t=document.getElementById('judulVideo').value.trim(),file=document.getElementById('fileVideo').files[0],th=document.getElementById('thumbVideo').value.trim(),k=document.getElementById('kategoriVideo').value;
 if(!t||!file){alert('Mohon lengkapi judul dan pilih berkas video terlebih dahulu.');return;}
+// AUTO HAPUS / TOLAK UNTUK PENGGUNA BIASA YANG MENCOBA POSTING DEWASA
+if(k==='Dewasa'&&!isAdmin){alert('Unggahan kategori Dewasa hanya dapat dilakukan oleh Administrator. Unggahan Anda telah ditolak secara otomatis.');return;}
+// AUTO TOLAK JIKA JUDUL MENGANDUNG KATA TERLARANG (HANYA UNTUK PENGGUNA BIASA)
+if(!isAdmin){
+let judulLower=t.toLowerCase();
+for(let kata of KATA_TERLARANG){if(judulLower.includes(kata)){alert('Unggahan Anda telah ditolak secara otomatis karena judul mengandung kata yang tidak diperbolehkan.');return;}}
+}
 if(k==='Dewasa'&&!confirm('Anda akan mengunggah konten Dewasa. Apakah Anda yakin ingin melanjutkan?'))return;
 let wrap=document.getElementById('uploadProgressWrap');
 let bar=document.getElementById('uploadProgressBar');
@@ -321,7 +354,7 @@ document.getElementById('judulVideo').value='';document.getElementById('fileVide
 wrap.style.display='none';btn.disabled=false;btn.innerText='UNGGAH VIDEO';
 currentPage=1;loadVideos();loadMyEarnings();
 }
-const cats=['Semua','Film','Komedi','Horor','Musik','Baru','Dewasa'];
+const cats=['Semua','Film','Komedi','Horor','Musik','Joget','Drama','Baru','Dewasa'];
 function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="currentCat='${c}';currentPage=1;renderCats();loadVideos()">${c==='Dewasa'?'Dewasa 18+':c}</button>`).join('');}
 renderCats();
 async function loadVideos(){
