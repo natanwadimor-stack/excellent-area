@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EXCELLENT AREA - Platform Streaming Video Premium</title>
-<meta name="description" content="EXCELLENT AREA adalah platform streaming video premium. Tonton film, komedi, horor, dan musik favoritmu.">
+<meta name="description" content="EXCELLENT AREA adalah platform streaming video premium. Tonton film, komedi, horor, dan musik favoritmu dengan kualitas terbaik.">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -22,23 +22,25 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 .cats{display:flex;gap:8px;overflow:auto;padding:10px 0}.cats button{background:#222;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap}.cats button.active{background:#e50914}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:20;overflow:auto}#modal .box{max-width:800px;margin:20px auto;padding:16px}video{width:100%;border-radius:12px;background:#000}
 .pageBtn{background:#222;color:#fff;border:none;padding:10px 16px;border-radius:20px;margin:4px;cursor:pointer}.pageBtn.active{background:#e50914}.badge{background:#e50914;color:#fff;font-size:11px;padding:3px 8px;border-radius:20px}
+.adultBadge{background:#f59e0b;color:#000;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:bold}
 </style>
 </head>
 <body>
 <header><div class="logo">EXCELLENT <span>AREA</span> <span class="badge" id="adminBadge" style="display:none">ADMIN</span></div><div id="authArea"><button class="btn" onclick="loginGoogle()">LOGIN GOOGLE</button></div></header>
 <div class="wrap">
-<div class="hero"><h1>EXCELLENT AREA</h1><p>Platform Streaming Video Premium<br>Nonton Film, Komedi, Horor, dan Musik Favoritmu Kapan Saja, Di Mana Saja.</p></div>
-<input id="search" placeholder="🔍 Cari judul video, contoh: Video 11" oninput="currentPage=1;loadVideos()">
+<div class="hero"><h1>EXCELLENT AREA</h1><p>Platform Streaming Video Premium<br>Nikmati koleksi film, komedi, horor, musik, dan konten dewasa pilihan kapan saja dan di mana saja.</p></div>
+<input id="search" placeholder="🔍 Cari judul video..." oninput="currentPage=1;loadVideos()">
 <div class="cats" id="cats"></div>
 <div id="postForm" class="card" style="display:none;padding:16px;margin-bottom:16px;cursor:default">
-<h3 style="margin:0 0 8px">🎬 Upload Video Dari Galeri Kamu</h3>
-<p style="color:#aaa;margin:0 0 8px;font-size:13px">Semua user yang login bisa upload disini. Video kamu langsung tayang di EXCELLENT AREA.</p>
-<input id="judulVideo" placeholder="Judul video kamu, contoh: Video 11">
+<h3 style="margin:0 0 8px">🎬 Unggah Video Dari Galeri Anda</h3>
+<p style="color:#aaa;margin:0 0 8px;font-size:13px">Semua pengguna yang telah masuk dapat mengunggah video. Video akan langsung tayang di EXCELLENT AREA.</p>
+<input id="judulVideo" placeholder="Judul video, contoh: Video 11">
 <label style="color:#aaa;font-size:13px">Pilih video dari galeri:</label>
 <input type="file" id="fileVideo" accept="video/*">
-<input id="thumbVideo" placeholder="Link thumbnail (boleh kosong)">
-<select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Baru</option></select>
-<button class="btn" onclick="postVideo()" style="width:100%;padding:13px">POSTING VIDEO 🔥</button>
+<input id="thumbVideo" placeholder="Tautan thumbnail (opsional)">
+<select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Baru</option><option>Dewasa</option></select>
+<button class="btn" onclick="postVideo()" style="width:100%;padding:13px">UNGGAH VIDEO 🔥</button>
+<small style="color:#888">Konten Dewasa hanya untuk pengguna berusia 18 tahun ke atas.</small>
 </div>
 <div id="grid" class="grid"></div><div id="pagination" style="text-align:center;margin-top:20px"></div>
 </div>
@@ -48,9 +50,7 @@ const firebaseConfig={apiKey:"AIzaSyCvuw-xR4i9I91lgJEmSo-knscscqGIsVg",authDomai
 const ADMIN_EMAIL = "surohyanti@gmail.com";
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();const db=firebase.firestore();
-auth.getRedirectResult().then(function(result){
-  if(result && result.user){ console.log("Login redirect berhasil", result.user.email); }
-}).catch(function(e){ console.log("Redirect error", e.message); });
+auth.getRedirectResult().catch(e=>console.log(e.message));
 let currentUser=null;let isAdmin=false;let currentCat='Semua';let currentPage=1;const perPage=12;let currentVideoId=null;let currentVideoLink='';let currentVideoOwner='';
 auth.onAuthStateChanged(user=>{
 currentUser=user;isAdmin=user&&user.email===ADMIN_EMAIL;
@@ -68,33 +68,29 @@ loadVideos();
 function loginGoogle(){
   const p=new firebase.auth.GoogleAuthProvider();
   p.setCustomParameters({prompt:'select_account'});
-  auth.signInWithPopup(p).then(function(result){
-    console.log("Popup berhasil", result.user.email);
-  }).catch(function(e){
-    console.log("Popup gagal, coba redirect", e.message);
-    if(e.code==='auth/popup-blocked' || e.code==='auth/cancelled-popup-request' || e.code==='auth/popup-closed-by-user'){
+  auth.signInWithPopup(p).catch(e=>{
+    if(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/popup-closed-by-user'){
       auth.signInWithRedirect(p);
-    }else{
-      alert("Login gagal sayang: "+e.message);
-    }
+    }else{ alert("Login gagal: "+e.message); }
   });
 }
 function logout(){auth.signOut();}
 function uploadBtn(){document.getElementById('postForm').scrollIntoView({behavior:'smooth'});}
 async function postVideo(){
-if(!currentUser){alert('Login dulu yaa sayang 🥺 Klik LOGIN GOOGLE dulu');return;}
+if(!currentUser){alert('Silakan masuk terlebih dahulu untuk mengunggah video.');return;}
 let t=document.getElementById('judulVideo').value.trim();let file=document.getElementById('fileVideo').files[0];let th=document.getElementById('thumbVideo').value.trim();let k=document.getElementById('kategoriVideo').value;
-if(!t||!file){alert('Judul sama pilih video dari galeri dulu ya sayang 😭');return;}
-alert('Lagi upload videonya sayang, tunggu yaa...');
+if(!t||!file){alert('Mohon isi judul dan pilih video dari galeri Anda.');return;}
+if(k==='Dewasa'){ if(!confirm('Anda mengunggah konten Dewasa 18+.\nPastikan Anda berusia 18 tahun atau lebih dan konten mematuhi ketentuan yang berlaku.\nLanjutkan?')) return; }
+alert('Mengunggah video, mohon tunggu...');
 let formData=new FormData();formData.append('file',file);formData.append('upload_preset','uploadku');
 let res=await fetch('https://api.cloudinary.com/v1_1/yxdgez4i/auto/upload',{method:'POST',body:formData});let data=await res.json();let url=data.secure_url;
-if(!url){alert('Upload gagal sayang, coba lagi yaa 😭');return;}
+if(!url){alert('Pengunggahan gagal, silakan coba lagi.');return;}
 if(!th)th=url.replace('.mp4','.jpg');
 await db.collection('videos').add({judul:t,link:url,thumb:th,kategori:k,author:currentUser.displayName,uid:currentUser.uid,email:currentUser.email,views:0,likes:0,created:Date.now()});
-alert('Video kamu udah tayang sayang 🔥');document.getElementById('judulVideo').value='';document.getElementById('fileVideo').value='';document.getElementById('thumbVideo').value='';currentPage=1;loadVideos();
+alert('Video berhasil diunggah dan telah tayang.');document.getElementById('judulVideo').value='';document.getElementById('fileVideo').value='';document.getElementById('thumbVideo').value='';currentPage=1;loadVideos();
 }
-const cats=['Semua','Film','Komedi','Horor','Musik','Baru'];
-function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="currentCat='${c}';currentPage=1;renderCats();loadVideos()">${c}</button>`).join('');}
+const cats=['Semua','Film','Komedi','Horor','Musik','Baru','Dewasa'];
+function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="currentCat='${c}';currentPage=1;renderCats();loadVideos()">${c==='Dewasa'?'🔞 Dewasa':c}</button>`).join('');}
 renderCats();
 async function loadVideos(){
 let q=document.getElementById('search').value.toLowerCase();
@@ -106,16 +102,19 @@ let totalPages=Math.ceil(all.length/perPage)||1;if(currentPage>totalPages)curren
 let start=(currentPage-1)*perPage;let page=all.slice(start,start+perPage);
 document.getElementById('grid').innerHTML=page.length?page.map(v=>{
 let canDelete=currentUser&&(isAdmin||v.uid===currentUser.uid);
-return `<div class="card" onclick="openModal('${v.id}','${v.link.replace(/'/g,"")}','${v.judul.replace(/'/g,"")}','${v.author||''}','${v.views||0}','${v.likes||0}','${v.uid||''}')"><img src="${v.thumb||'https://picsum.photos/300/400'}" onerror="this.src='https://picsum.photos/300/400'"><div class="info"><h4>${v.judul}</h4><small>${v.kategori} • oleh ${v.author||'User'} • ${v.views||0} ditonton • ❤️ ${v.likes||0}</small>${canDelete?`<br><button class="btnDel" onclick="event.stopPropagation();deleteVideoById('${v.id}','${v.uid||''}')">🗑️ Hapus</button>`:''}</div></div>`;}).join(''):`<p style="color:#aaa">Belum ada video sayang, upload dulu yaa 🥺</p>`;
+let isAdult=v.kategori==='Dewasa';
+return `<div class="card" onclick="openModal('${v.id}','${v.link.replace(/'/g,"")}','${v.judul.replace(/'/g,"")}','${v.author||''}','${v.views||0}','${v.likes||0}','${v.uid||''}','${v.kategori||''}')"><img src="${v.thumb||'https://picsum.photos/300/400'}" onerror="this.src='https://picsum.photos/300/400'" style="${isAdult?'filter:blur(3px)':''}"><div class="info"><h4>${v.judul} ${isAdult?'<span class="adultBadge">18+</span>':''}</h4><small>${v.kategori} • oleh ${v.author||'Pengguna'} • ${v.views||0} ditonton • ❤️ ${v.likes||0}</small>${canDelete?`<br><button class="btnDel" onclick="event.stopPropagation();deleteVideoById('${v.id}','${v.uid||''}')">🗑️ Hapus</button>`:''}</div></div>`;}).join(''):`<div style="text-align:center;padding:40px 20px;color:#aaa;grid-column:1/-1"><div style="font-size:42px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:18px">Belum Ada Konten Tersedia</b><p style="margin:8px 0 0;line-height:1.6">Koleksi video akan segera hadir di EXCELLENT AREA.<br>Unggah video pertama Anda dan jadilah yang pertama menayangkannya.</p></div>`;
 let pag='';for(let i=1;i<=totalPages;i++){pag+=`<button class="pageBtn ${i===currentPage?'active':''}" onclick="currentPage=${i};loadVideos()">${i}</button>`;}
 document.getElementById('pagination').innerHTML=pag;
 }
-async function openModal(id,link,title,author,views,likes,owner){currentVideoId=id;currentVideoLink=link;currentVideoOwner=owner;document.getElementById('mTitle').innerText=title;document.getElementById('mVideo').src=link;document.getElementById('mInfo').innerText=`Oleh ${author} • ${views} ditonton • ❤️ ${likes} suka`;let canDel=currentUser&&(isAdmin||owner===currentUser.uid);document.getElementById('delBtn').style.display=canDel?'inline-block':'none';document.getElementById('modal').style.display='block';db.collection('videos').doc(id).update({views:firebase.firestore.FieldValue.increment(1)});}
+async function openModal(id,link,title,author,views,likes,owner,kategori){
+if(kategori==='Dewasa'){ if(!confirm('🔞 KONTEN DEWASA 18+\n\nKonten ini hanya untuk pengguna berusia 18 tahun ke atas.\nApakah Anda berusia 18 tahun atau lebih?')) return; }
+currentVideoId=id;currentVideoLink=link;currentVideoOwner=owner;document.getElementById('mTitle').innerText=title;document.getElementById('mVideo').src=link;document.getElementById('mInfo').innerText=`Oleh ${author} • ${views} ditonton • ❤️ ${likes} suka • Kategori: ${kategori}`;let canDel=currentUser&&(isAdmin||owner===currentUser.uid);document.getElementById('delBtn').style.display=canDel?'inline-block':'none';document.getElementById('modal').style.display='block';db.collection('videos').doc(id).update({views:firebase.firestore.FieldValue.increment(1)});}
 function closeModal(){document.getElementById('modal').style.display='none';document.getElementById('mVideo').pause();document.getElementById('mVideo').src='';}
-async function likeVideo(){if(currentVideoId)await db.collection('videos').doc(currentVideoId).update({likes:firebase.firestore.FieldValue.increment(1)});alert('Udah di-like sayang ❤️');}
-function shareVideo(){if(navigator.share){navigator.share({title:document.getElementById('mTitle').innerText,url:currentVideoLink});}else{prompt('Copy link ini sayang:',currentVideoLink);}}
-async function deleteVideo(){if(confirm('Yakin hapus video ini sayang?')){await deleteVideoById(currentVideoId,currentVideoOwner);closeModal();}}
-async function deleteVideoById(id,owner){if(!currentUser){alert('Login dulu sayang');return;}if(!isAdmin&&owner!==currentUser.uid){alert('Kamu cuma bisa hapus video kamu sendiri sayang 🥺');return;}if(confirm('Hapus video ini?')){await db.collection('videos').doc(id).delete();alert('Udah kehapus sayang 🗑️');loadVideos();}}
+async function likeVideo(){if(currentVideoId)await db.collection('videos').doc(currentVideoId).update({likes:firebase.firestore.FieldValue.increment(1)});alert('Terima kasih atas apresiasinya.');}
+function shareVideo(){if(navigator.share){navigator.share({title:document.getElementById('mTitle').innerText,url:currentVideoLink});}else{prompt('Salin tautan berikut:',currentVideoLink);}}
+async function deleteVideo(){if(confirm('Apakah Anda yakin ingin menghapus video ini?')){await deleteVideoById(currentVideoId,currentVideoOwner);closeModal();}}
+async function deleteVideoById(id,owner){if(!currentUser){alert('Silakan masuk terlebih dahulu.');return;}if(!isAdmin&&owner!==currentUser.uid){alert('Anda hanya dapat menghapus video milik Anda sendiri.');return;}if(confirm('Hapus video ini?')){await db.collection('videos').doc(id).delete();alert('Video berhasil dihapus.');loadVideos();}}
 loadVideos();
 </script>
 </body>
