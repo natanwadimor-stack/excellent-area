@@ -8,8 +8,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<!-- SLOT IKLAN ADSTERRA POPUNDER -->
+<script data-cfasync="false" src="https://sufae.com/1/153a9ddbd7ec591956e6c3e88db2be12"></script>
+<!-- SLOT IKLAN ADSTERRA SOCIAL BAR -->
+<script data-cfasync="false" src="https://carwheelcn.com/14/ed4745f40534f516b17dbdc282efd92f"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;transition:.3s}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;transition:.3s;padding-bottom:70px}
 body.light{background:#f5f5f5;color:#111}
 body.light header{background:#fff;border-bottom:1px solid #ddd}
 body.light .card{background:#fff;color:#111}
@@ -27,11 +31,14 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:20;overflow:auto}#modal .box{max-width:900px;margin:20px auto;padding:16px}video{width:100%;border-radius:12px;background:#000}
 .pageBtn{background:#222;color:#fff;border:none;padding:10px 16px;border-radius:20px;margin:4px;cursor:pointer}.pageBtn.active{background:#e50914}.badge{background:#e50914;color:#fff;font-size:11px;padding:3px 8px;border-radius:20px}
 .adultBadge{background:#f59e0b;color:#000;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:bold}
-.adSlot{background:#1a1a1a;border:1px dashed #333;border-radius:12px;padding:14px;text-align:center;color:#888;margin:16px 0;font-size:13px}body.light .adSlot{background:#fff}
+.adSlot{background:#1a1a1a;border:1px dashed #333;border-radius:12px;padding:14px;text-align:center;color:#888;margin:16px 0;font-size:13px;overflow:hidden}body.light .adSlot{background:#fff}
 .moneyBox{background:linear-gradient(135deg,#14532d,#166534);border:1px solid #22c55e;border-radius:16px;padding:16px;margin-bottom:16px;color:#fff}
 .comment{background:#1a1a1a;padding:10px;border-radius:12px;margin-top:8px}body.light .comment{background:#eee}
 .notifDot{background:#e50914;color:#fff;font-size:10px;padding:2px 6px;border-radius:20px}
 .vipBadge{background:#f59e0b;color:#000;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:bold}
+.stickyAd{position:fixed;bottom:0;left:0;right:0;z-index:15;background:#111;border-top:1px solid #333;padding:8px;text-align:center}
+body.light .stickyAd{background:#fff;border-top:1px solid #ddd}
+.directBtn{display:block;background:#e50914;color:#fff;text-align:center;padding:12px;border-radius:12px;font-weight:bold;text-decoration:none;margin:10px 0}
 </style>
 </head>
 <body>
@@ -48,7 +55,13 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 </header>
 <div class="wrap">
 <div class="hero"><h1>EXCELLENT AREA</h1><p>Platform Streaming Video Premium dengan Sistem Bagi Hasil untuk Kreator<br>Unggah video Anda dan peroleh penghasilan dari setiap penayangan.</p></div>
-<div class="adSlot">SLOT IKLAN ATAS - Silakan tempatkan kode iklan Anda di sini<div id="adTop"></div></div>
+
+<div class="adSlot">SLOT IKLAN ADSTERRA ATAS - 320x50<div>
+<script>atOptions={'key':'70863af5fea3675fdd76d7787c29d15b','format':'iframe','height':50,'width':320,'params':{}};</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/70863af5fea3675fdd76d7787c29d15b"></script>
+</div></div>
+
+<a class="adSlot directBtn" href="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87" target="_blank" rel="nofollow sponsored" style="display:block">KLIK UNTUK MELANJUTKAN - DUKUNG KAMI</a>
 
 <div id="moneyDashboard" class="moneyBox" style="display:none">
 <h3 style="margin:0 0 8px">Dasbor Penghasilan Anda</h3>
@@ -79,9 +92,6 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 <div id="vipUserList" style="font-size:13px"></div>
 </div>
 
-<input id="search" placeholder="Cari judul video..." oninput="currentPage=1;loadVideos()">
-<div class="cats" id="cats"></div>
-
 <div id="postForm" class="card" style="display:none;padding:16px;margin-bottom:16px;cursor:default">
 <h3 style="margin:0 0 8px">Unggah Video Baru</h3>
 <p style="color:#aaa;margin:0 0 8px;font-size:13px">Seluruh pengguna yang telah masuk dapat mengunggah video dan memperoleh penghasilan.</p>
@@ -91,18 +101,40 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 <input id="thumbVideo" placeholder="Tautan thumbnail (opsional)">
 <select id="kategoriVideo"><option>Film</option><option>Komedi</option><option>Horor</option><option>Musik</option><option>Baru</option><option>Dewasa</option></select>
 <div id="uploadProgressWrap" style="display:none;margin-top:10px">
-<div style="background:#222;border-radius:20px;height:14px;overflow:hidden">
-<div id="uploadProgressBar" style="background:#22c55e;height:100%;width:0%;transition:width .3s"></div>
-</div>
+<div style="background:#222;border-radius:20px;height:14px;overflow:hidden"><div id="uploadProgressBar" style="background:#22c55e;height:100%;width:0%;transition:width .3s"></div></div>
 <small id="uploadProgressText" style="color:#aaa">0%</small>
 </div>
 <button class="btn" id="uploadBtn" onclick="postVideo()" style="width:100%;padding:13px;margin-top:8px">UNGGAH VIDEO</button>
 <small style="color:#888">Konten Dewasa hanya diperuntukkan bagi pengguna berusia 18 tahun ke atas.</small>
 </div>
 
+<input id="search" placeholder="Cari judul video..." oninput="currentPage=1;loadVideos()">
+<div class="cats" id="cats"></div>
+
+<div class="adSlot">SLOT IKLAN ADSTERRA BAWAH PENCARIAN - 468x60<div>
+<script>atOptions={'key':'8db708cfeb21a7ad06b335a3612d1135','format':'iframe','height':60,'width':468,'params':{}};</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/8db708cfeb21a7ad06b335a3612d1135"></script>
+</div></div>
+
+<a class="adSlot directBtn" href="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87" target="_blank" rel="nofollow sponsored">TONTON VIDEO PREMIUM LAINNYA - KLIK DI SINI</a>
+
 <div id="grid" class="grid"></div>
-<div class="adSlot">SLOT IKLAN TENGAH<div id="adMiddle"></div></div>
+
+<div class="adSlot">SLOT IKLAN ADSTERRA TENGAH - 468x60<div>
+<script>atOptions={'key':'8db708cfeb21a7ad06b335a3612d1135','format':'iframe','height':60,'width':468,'params':{}};</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/8db708cfeb21a7ad06b335a3612d1135"></script>
+</div></div>
+
+<a class="adSlot directBtn" href="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87" target="_blank" rel="nofollow sponsored">DUKUNG KAMI - KLIK UNTUK MELANJUTKAN</a>
+
 <div id="pagination" style="text-align:center;margin-top:20px"></div>
+
+<div class="adSlot">SLOT IKLAN ADSTERRA BAWAH - 320x50<div>
+<script>atOptions={'key':'70863af5fea3675fdd76d7787c29d15b','format':'iframe','height':50,'width':320,'params':{}};</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/70863af5fea3675fdd76d7787c29d15b"></script>
+</div></div>
+
+<a class="adSlot directBtn" href="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87" target="_blank" rel="nofollow sponsored">KLIK UNTUK MENONTON LEBIH BANYAK VIDEO</a>
 
 <div id="liveChatBox" class="card" style="padding:16px;margin-top:20px;cursor:default">
 <h3 style="margin:0 0 8px">Obrolan Langsung</h3>
@@ -115,10 +147,12 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 <div id="modal"><div class="box">
 <button class="btn2" onclick="closeModal()">Kembali</button>
 <h2 id="mTitle"></h2>
-<div class="adSlot" style="margin:10px 0">SLOT IKLAN SEBELUM VIDEO<div id="adVideo"></div></div>
-<video id="mVideo" controls playsinline crossorigin="anonymous">
-<track kind="subtitles" label="Indonesia" srclang="id" src="" default>
-</video>
+<div class="adSlot" style="margin:10px 0">SLOT IKLAN ADSTERRA SEBELUM VIDEO<div>
+<script>atOptions={'key':'70863af5fea3675fdd76d7787c29d15b','format':'iframe','height':50,'width':320,'params':{}};</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/70863af5fea3675fdd76d7787c29d15b"></script>
+</div></div>
+<a class="adSlot directBtn" href="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87" target="_blank" rel="nofollow sponsored">KLIK UNTUK MELANJUTKAN KE VIDEO</a>
+<video id="mVideo" controls playsinline crossorigin="anonymous"><track kind="subtitles" label="Indonesia" srclang="id" src="" default></video>
 <p id="mInfo" style="color:#aaa"></p>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <button class="btn" onclick="likeVideo()">Suka</button>
@@ -128,6 +162,11 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 <button class="btn2" onclick="downloadVideo()">Unduh Video</button>
 <button class="btnDel" id="delBtn" style="display:none" onclick="deleteVideo()">Hapus Video</button>
 </div>
+<a class="adSlot directBtn" href="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87" target="_blank" rel="nofollow sponsored">TONTON VIDEO BERIKUTNYA - KLIK DI SINI</a>
+<div class="adSlot">SLOT IKLAN ADSTERRA BAWAH VIDEO - 468x60<div>
+<script>atOptions={'key':'8db708cfeb21a7ad06b335a3612d1135','format':'iframe','height':60,'width':468,'params':{}};</script>
+<script data-cfasync="false" src="https://carwheelcn.com/22/8db708cfeb21a7ad06b335a3612d1135"></script>
+</div></div>
 <h3 style="margin-top:20px">Komentar</h3>
 <div id="commentList"></div>
 <input id="commentInput" placeholder="Tulis komentar Anda...">
@@ -143,17 +182,31 @@ input,select{width:100%;padding:12px;margin:6px 0;background:#1a1a1a;color:#fff;
 <button class="btn2" style="width:100%;margin-top:8px" onclick="document.getElementById('vipModal').style.display='none'">Tutup</button>
 </div></div>
 
+<div class="adSlot stickyAd" id="adDirectSticky">
+<a href="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87" target="_blank" rel="nofollow sponsored" style="color:#fff;font-weight:bold;text-decoration:none;font-size:13px">KLIK UNTUK MELANJUTKAN - DUKUNG KAMI DENGAN MENGKLIK IKLAN INI</a>
+</div>
+
 <script>
 const firebaseConfig={apiKey:"AIzaSyCvuw-xR4i9I91lgJEmSo-knscscqGIsVg",authDomain:"excellent-area-892b0.firebaseapp.com",projectId:"excellent-area-892b0",storageBucket:"excellent-area-892b0.firebasestorage.app",messagingSenderId:"874782407833",appId:"1:874782407833:web:a1ced5417e7b4e70b58c08",measurementId:"G-MBFT08G11C"};
 const ADMIN_EMAIL="surohyanti@gmail.com";
 const CPM=3000; const USER_SHARE=0.7; const MIN_WITHDRAW=100000;
+const CLOUD_NAME="wphzhhbd";
+const PRESET_UMUM="uploadku";
+const PRESET_DEWASA="dewasa18plus";
+const DIRECT_LINK="https://full-measure.org/4/802c2aa22d40219620645eee849e4c87";
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();const db=firebase.firestore();
 auth.getRedirectResult().catch(e=>console.log(e.message));
 let currentUser=null,isAdmin=false,isVIP=false,currentCat='Semua',currentPage=1;const perPage=12;
 let currentVideoId=null,currentVideoLink='',currentVideoOwner='',currentVideoAuthor='';
+let popunderOpened=false;
 function formatRp(n){return "Rp "+Math.floor(n).toLocaleString('id-ID');}
 function toggleTheme(){document.body.classList.toggle('light');document.getElementById('themeBtn').innerText=document.body.classList.contains('light')?'Mode Gelap':'Mode Terang';}
+function triggerPopunderDirect(){
+if(isVIP||isAdmin||popunderOpened)return;
+popunderOpened=true;
+window.open(DIRECT_LINK,'_blank');
+}
 auth.onAuthStateChanged(async user=>{
 currentUser=user;isAdmin=user&&user.email===ADMIN_EMAIL;
 document.getElementById('adminBadge').style.display=isAdmin?'inline-block':'none';
@@ -246,56 +299,27 @@ let wrap=document.getElementById('uploadProgressWrap');
 let bar=document.getElementById('uploadProgressBar');
 let txt=document.getElementById('uploadProgressText');
 let btn=document.getElementById('uploadBtn');
-wrap.style.display='block';
-bar.style.width='0%';
-txt.innerText='0% - Mempersiapkan pengunggahan...';
-btn.disabled=true;
-btn.innerText='MENGUNGGAH... MOHON TUNGGU';
-let fd=new FormData();
-fd.append('file',file);
-fd.append('upload_preset','uploadku');
+wrap.style.display='block';bar.style.width='0%';txt.innerText='0% - Mempersiapkan pengunggahan...';
+btn.disabled=true;btn.innerText='MENGUNGGAH... MOHON TUNGGU';
+let presetDipakai = (k==='Dewasa') ? PRESET_DEWASA : PRESET_UMUM;
+let fd=new FormData();fd.append('file',file);fd.append('upload_preset',presetDipakai);
+if(k==='Dewasa'){fd.append('tags','dewasa-18plus');}
 let url=await new Promise((resolve,reject)=>{
-let xhr=new XMLHttpRequest();
-xhr.open('POST','https://api.cloudinary.com/v1_1/yxdgez4i/auto/upload',true);
-xhr.upload.onprogress=function(e){
-if(e.lengthComputable){
-let percent=Math.round((e.loaded/e.total)*100);
-bar.style.width=percent+'%';
-txt.innerText=percent+'% - Mengunggah... Mohon jangan tutup halaman ini.';
-}
-};
-xhr.onload=function(){
-try{
-let data=JSON.parse(xhr.responseText);
-resolve(data.secure_url);
-}catch(err){reject(err);}
-};
-xhr.onerror=function(){reject(new Error('Koneksi gagal'));};
-xhr.send(fd);
+let xhr=new XMLHttpRequest();xhr.open('POST','https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/auto/upload',true);
+xhr.upload.onprogress=function(e){if(e.lengthComputable){let percent=Math.round((e.loaded/e.total)*100);bar.style.width=percent+'%';txt.innerText=percent+'% - Mengunggah... Mohon jangan tutup halaman ini.';}};
+xhr.onload=function(){try{let data=JSON.parse(xhr.responseText);resolve(data.secure_url);}catch(err){reject(err);}};
+xhr.onerror=function(){reject(new Error('Koneksi gagal'));};xhr.send(fd);
 }).catch(()=>null);
-if(!url){
-alert('Proses pengunggahan gagal. Silakan periksa koneksi internet Anda dan coba kembali.');
-wrap.style.display='none';
-btn.disabled=false;
-btn.innerText='UNGGAH VIDEO';
-return;
-}
-bar.style.width='100%';
-txt.innerText='100% - Pengunggahan selesai. Menyimpan data video...';
+if(!url){alert('Proses pengunggahan gagal. Silakan periksa koneksi internet Anda, pastikan preset '+presetDipakai+' telah dibuat dan berstatus Unsigned, lalu coba kembali.');wrap.style.display='none';btn.disabled=false;btn.innerText='UNGGAH VIDEO';return;}
+bar.style.width='100%';txt.innerText='100% - Pengunggahan selesai. Menyimpan data video...';
 if(!th)th=url.replace('.mp4','.jpg');
 let ref=await db.collection('videos').add({judul:t,link:url,thumb:th,kategori:k,author:currentUser.displayName,uid:currentUser.uid,email:currentUser.email,views:0,likes:0,created:Date.now()});
 let follows=await db.collection('follows').where('following','==',currentUser.uid).get();
 follows.forEach(async f=>{await db.collection('notifications').add({to:f.data().follower,from:currentUser.uid,text:currentUser.displayName+' mengunggah video baru: '+t,videoId:ref.id,created:Date.now(),read:false});});
 alert('Video berhasil diunggah.');
-document.getElementById('judulVideo').value='';
-document.getElementById('fileVideo').value='';
-document.getElementById('thumbVideo').value='';
-wrap.style.display='none';
-btn.disabled=false;
-btn.innerText='UNGGAH VIDEO';
-currentPage=1;
-loadVideos();
-loadMyEarnings();
+document.getElementById('judulVideo').value='';document.getElementById('fileVideo').value='';document.getElementById('thumbVideo').value='';
+wrap.style.display='none';btn.disabled=false;btn.innerText='UNGGAH VIDEO';
+currentPage=1;loadVideos();loadMyEarnings();
 }
 const cats=['Semua','Film','Komedi','Horor','Musik','Baru','Dewasa'];
 function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="currentCat='${c}';currentPage=1;renderCats();loadVideos()">${c==='Dewasa'?'Dewasa 18+':c}</button>`).join('');}
@@ -308,9 +332,18 @@ if(currentCat!=='Semua')all=all.filter(v=>v.kategori===currentCat);
 if(q)all=all.filter(v=>v.judul.toLowerCase().includes(q));
 let totalPages=Math.ceil(all.length/perPage)||1;if(currentPage>totalPages)currentPage=totalPages;
 let start=(currentPage-1)*perPage,page=all.slice(start,start+perPage);
-document.getElementById('grid').innerHTML=page.length?page.map(v=>{
+let html='';
+page.forEach((v,idx)=>{
 let canDelete=currentUser&&(isAdmin||v.uid===currentUser.uid);let isAdult=v.kategori==='Dewasa';let earn=((v.views||0)/1000)*CPM*USER_SHARE;
-return `<div class="card" onclick="openModal('${v.id}','${v.link.replace(/'/g,"")}','${v.judul.replace(/'/g,"")}','${v.author||''}','${v.views||0}','${v.likes||0}','${v.uid||''}','${v.kategori||''}')"><img src="${v.thumb||'https://picsum.photos/300/400'}" onerror="this.src='https://picsum.photos/300/400'" style="${isAdult?'filter:blur(3px)':''}"><div class="info"><h4>${v.judul} ${isAdult?'<span class="adultBadge">18+</span>':''}</h4><small>${v.kategori} • oleh ${v.author||'Pengguna'} • ${v.views||0} penayangan • ${v.likes||0} suka<br>Penghasilan: ${formatRp(earn)}</small>${canDelete?`<br><button class="btnDel" onclick="event.stopPropagation();deleteVideoById('${v.id}','${v.uid||''}')">Hapus Video</button>`:''}</div></div>`;}).join(''):`<div style="text-align:center;padding:40px 20px;color:#aaa;grid-column:1/-1"><div style="font-size:42px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:18px">Belum Tersedia Konten</b><p style="margin:8px 0 0;line-height:1.6">Koleksi video akan segera tersedia di EXCELLENT AREA.<br>Silakan unggah video pertama Anda.</p></div>`;
+html+=`<div class="card" onclick="triggerPopunderDirect();openModal('${v.id}','${v.link.replace(/'/g,"")}','${v.judul.replace(/'/g,"")}','${v.author||''}','${v.views||0}','${v.likes||0}','${v.uid||''}','${v.kategori||''}')"><img src="${v.thumb||'https://picsum.photos/300/400'}" onerror="this.src='https://picsum.photos/300/400'" style="${isAdult?'filter:blur(3px)':''}"><div class="info"><h4>${v.judul} ${isAdult?'<span class="adultBadge">18+</span>':''}</h4><small>${v.kategori} • oleh ${v.author||'Pengguna'} • ${v.views||0} penayangan • ${v.likes||0} suka<br>Penghasilan: ${formatRp(earn)}</small>${canDelete?`<br><button class="btnDel" onclick="event.stopPropagation();deleteVideoById('${v.id}','${v.uid||''}')">Hapus Video</button>`:''}</div></div>`;
+if(!isVIP && (idx+1)%3===0 && idx!==page.length-1){
+html+=`<a href="${DIRECT_LINK}" target="_blank" rel="nofollow sponsored" class="card adSlot" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;text-decoration:none;color:#fff;cursor:pointer;padding:16px"><div style="font-size:28px;margin-bottom:8px">🎬</div><b>KLIK UNTUK MELANJUTKAN</b><small style="color:#aaa;margin-top:6px">SLOT IKLAN ADSTERRA DIRECT LINK DI TENGAH GRID</small><span style="background:#e50914;color:#fff;padding:8px 16px;border-radius:20px;margin-top:10px;font-weight:bold;font-size:13px">BUKA SEKARANG</span></a>`;
+}
+if(!isVIP && (idx+1)%4===0 && idx!==page.length-1){
+html+=`<div class="card adSlot" style="display:flex;align-items:center;justify-content:center;min-height:220px;cursor:default">SLOT IKLAN ADSTERRA DI TENGAH GRID - 320x50<br><script>atOptions={'key':'70863af5fea3675fdd76d7787c29d15b','format':'iframe','height':50,'width':320,'params':{}};<\/script><script data-cfasync="false" src="https://carwheelcn.com/22/70863af5fea3675fdd76d7787c29d15b"><\/script></div>`;
+}
+});
+document.getElementById('grid').innerHTML=html||`<div style="text-align:center;padding:40px 20px;color:#aaa;grid-column:1/-1"><div style="font-size:42px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:18px">Belum Tersedia Konten</b><p style="margin:8px 0 0;line-height:1.6">Koleksi video akan segera tersedia di EXCELLENT AREA.<br>Silakan unggah video pertama Anda.</p></div>`;
 let pag='';for(let i=1;i<=totalPages;i++){pag+=`<button class="pageBtn ${i===currentPage?'active':''}" onclick="currentPage=${i};loadVideos()">${i}</button>`;}
 document.getElementById('pagination').innerHTML=pag;
 }
